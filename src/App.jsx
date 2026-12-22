@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ContactPage from "./pages/ContactPage";
 import WholesalePage from "./pages/WholesalePage";
+import CartPage from "./pages/CartPage";
 import { MessageCircle, Phone, X } from "lucide-react";
 import "./App.css";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
@@ -30,6 +31,10 @@ const PAGE_METADATA = {
     title: "Contact KFARM Agro | Fish Orders & Fishery Training",
     description:
       "Contact KFARM Agro Limited on WhatsApp about fresh or smoked fish orders, wholesale supply, pickup, delivery, and practical fishery training.",
+  },
+  "/cart": {
+    title: "Your Cart | KFARM Agro",
+    description: "Review your selected fish and estimated order total from KFARM Agro Limited.",
   },
 };
 
@@ -138,6 +143,7 @@ function AppContent() {
           <Route path="/" element={<Home />} />
           <Route path="learn-fishery" element={<LearnFisheryPage />} />
           <Route path="varieties-wholesale" element={<WholesalePage />} />
+          <Route path="cart" element={<CartPage />} />
           <Route path="contact" element={<ContactPage />} />
         </Routes>
       </main>

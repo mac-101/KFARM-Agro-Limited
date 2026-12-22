@@ -1,14 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, MapPin, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { Check, MapPin, Minus, Plus, ShoppingCart } from "lucide-react";
 import heroImage from "../assets/IMG-20260928-WA0192(1).jpg";
-import catfishImage from "../assets/IMG-20260928-WA0195.jpg";
-import tilapiaImage from "../assets/IMG-20260928-WA0184.jpg";
-import dryFishImage from "../assets/IMG-20260928-WA0193.jpg";
 import pondImage from "../assets/IMG-20260928-WA0190.jpg";
-import dryTilapiaImage from "../assets/IMG-20260928-WA0185.jpg";
 import closingImage from "../assets/IMG-20260928-WA0186.jpg";
 import Button from "../components/button";
 import { useNavigate } from "react-router-dom";
+import {
+    getActivePriceTier,
+    getEstimatedPrice,
+    formatNaira,
+    PRICE_TIERS,
+    PRODUCTS,
+} from "../data/fishProducts";
+import { getSavedCart, saveCart as persistCart } from "../utils/fishCart";
 
 /* ------------------------------------------------------------------ */
 /*  KFARM AGRO LIMITED — Fish / Buy page, v2                           */
@@ -33,127 +37,9 @@ const WHATSAPP_LINK = (message) =>
 
 const IMG = {
     hero: heroImage,
-    catfish: catfishImage,
-    tilapia: tilapiaImage,
-    dryFish: dryFishImage,
-    dryTilapia: dryTilapiaImage,
     pond: pondImage,
     closing: closingImage,
 };
-
-const CART_STORAGE_KEY = "kfarm-fish-cart";
-
-const PRODUCTS = {
-    fresh: [
-        {
-            id: "fresh-catfish",
-            name: "Fresh Catfish",
-            img: IMG.catfish,
-            copy: "Fresh catfish with a firm, meaty texture, available live or freshly dressed.",
-            prices: { oneKg: 1500, fiveKg: 7000, tenKg: 13000 },
-            details: [
-                { label: "Category", value: "Fresh fish" },
-                { label: "Preparation", value: "Live or freshly dressed" },
-            ],
-        },
-        {
-            id: "fresh-tilapia",
-            name: "Fresh Tilapia",
-            img: IMG.tilapia,
-            copy: "Fresh tilapia with a mild flavor, suitable for a variety of home and commercial meals.",
-            prices: { oneKg: 1700, fiveKg: 8000, tenKg: 15000 },
-            details: [
-                { label: "Category", value: "Fresh fish" },
-                { label: "Flavor", value: "Mild and delicate" },
-            ],
-        },
-    ],
-    dry: [
-        {
-            id: "dry-catfish",
-            name: "Dry Catfish",
-            img: IMG.dryFish,
-            copy: "Smoked and dried catfish, a convenient option for soups and stews.",
-            prices: { oneKg: 4000, fiveKg: 19000, tenKg: 36000 },
-            details: [
-                { label: "Category", value: "Smoked and dried fish" },
-                { label: "Preparation", value: "Smoked" },
-            ],
-        },
-        {
-            id: "dry-tilapia",
-            name: "Dry Tilapia",
-            img: IMG.dryTilapia,
-            copy: "Smoked and dried tilapia, ready to add to soups and stews.",
-            prices: { oneKg: 3500, fiveKg: 16500, tenKg: 31000 },
-            details: [
-                { label: "Category", value: "Smoked and dried fish" },
-                { label: "Preparation", value: "Smoked" },
-            ],
-        },
-    ],
-};
-
-const ALL_PRODUCTS = Object.values(PRODUCTS).flat();
-const PRICE_TIERS = [
-    { key: "oneKg", quantity: 1, label: "1 kg" },
-    { key: "fiveKg", quantity: 5, label: "5 kg" },
-    { key: "tenKg", quantity: 10, label: "10 kg" },
-];
-
-const formatNaira = (price) =>
-    new Intl.NumberFormat("en-NG", {
-        style: "currency",
-        currency: "NGN",
-        maximumFractionDigits: 0,
-    }).format(price);
-
-const getEstimatedPrice = (product, quantity) => {
-    const pricePerKg =
-        quantity >= 10
-            ? product.prices.tenKg / 10
-            : quantity >= 5
-                ? product.prices.fiveKg / 5
-                : product.prices.oneKg;
-
-    return Math.round(pricePerKg * quantity);
-};
-
-const getActivePriceTier = (quantity) =>
-    quantity >= 10 ? 10 : quantity >= 5 ? 5 : 1;
-
-function getSavedCart() {
-    try {
-        const savedCart = window.localStorage.getItem(CART_STORAGE_KEY);
-        if (!savedCart) return { items: [], error: "" };
-
-        const parsedCart = JSON.parse(savedCart);
-        if (
-            !Array.isArray(parsedCart) ||
-            !parsedCart.every(
-                (item) =>
-                    ALL_PRODUCTS.some((product) => product.id === item?.productId) &&
-                    Number.isFinite(item?.quantity) &&
-                    item.quantity >= 0.1
-            )
-        ) {
-            return {
-                items: [],
-                error: "Saved cart data is invalid. Remove the old cart data to start a new cart.",
-            };
-        }
-
-        return { items: parsedCart, error: "" };
-    } catch (error) {
-        return {
-            items: [],
-            error:
-                error instanceof SyntaxError
-                    ? "Saved cart data could not be read because it is invalid."
-                    : "The cart could not be loaded from this browser.",
-        };
-    }
-}
 
 /* ---------------------------- scroll reveal --------------------------- */
 function useReveal() {
@@ -338,21 +224,20 @@ function Varieties() {
     const [cart, setCart] = useState(initialCart.items);
     const [cartError, setCartError] = useState(initialCart.error);
     const [cartNotice, setCartNotice] = useState("");
-    const [cartOpen, setCartOpen] = useState(false);
     const [quantities, setQuantities] = useState({});
 
     const saveCart = (nextCart, notice) => {
-        try {
-            window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(nextCart));
-            setCart(nextCart);
-            setCartError("");
-            setCartNotice(notice);
-            return true;
-        } catch {
-            setCartError("Your cart could not be saved in this browser.");
+        const result = persistCart(nextCart);
+        if (!result.saved) {
+            setCartError(result.error);
             setCartNotice("");
             return false;
         }
+
+        setCart(nextCart);
+        setCartError("");
+        setCartNotice(notice);
+        return true;
     };
 
     const addToCart = (product) => {
@@ -380,32 +265,6 @@ function Varieties() {
         return saveCart(nextCart, `${quantity} kg of ${product.name} added to your cart.`);
     };
 
-    const updateCartQuantity = (productId, quantity) => {
-        if (!Number.isFinite(quantity) || quantity <= 0) {
-            setCartError("Cart quantity must be greater than zero kilograms.");
-            setCartNotice("");
-            return;
-        }
-
-        saveCart(
-            cart.map((item) =>
-                item.productId === productId ? { ...item, quantity } : item
-            ),
-            "Cart quantity updated."
-        );
-    };
-
-    const adjustCartQuantity = (productId, adjustment) => {
-        const item = cart.find((entry) => entry.productId === productId);
-        if (!item) return;
-
-        const quantity = Math.max(
-            1,
-            Number((item.quantity + adjustment).toFixed(1))
-        );
-        updateCartQuantity(productId, quantity);
-    };
-
     const adjustProductQuantity = (productId, adjustment) => {
         setQuantities((current) => ({
             ...current,
@@ -415,13 +274,6 @@ function Varieties() {
 
     const selectPriceTier = (productId, quantity) => {
         setQuantities((current) => ({ ...current, [productId]: quantity }));
-    };
-
-    const removeFromCart = (productId) => {
-        saveCart(
-            cart.filter((item) => item.productId !== productId),
-            "Item removed from your cart."
-        );
     };
 
     const renderProducts = (products) => (
@@ -510,108 +362,8 @@ function Varieties() {
                 <Reveal>
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                         <h2 className="text-[#13231B] text-3xl md:text-4xl font-bold">Pick what you need.</h2>
-                        <button
-                            type="button"
-                            onClick={() => setCartOpen((open) => !open)}
-                            aria-expanded={cartOpen}
-                            aria-controls="fish-cart"
-                            className="inline-flex w-fit items-center gap-2 rounded-full border border-[#13231B]/10 bg-white px-5 py-3 text-sm font-semibold text-[#13231B] transition-colors hover:border-[#13231B]/30"
-                        >
-                            <ShoppingCart size={18} />
-                            Cart ({cart.length})
-                        </button>
                     </div>
                 </Reveal>
-
-                {cartOpen && (
-                    <section
-                        id="fish-cart"
-                        aria-label="Shopping cart"
-                        className="mt-6 rounded-2xl border border-[#13231B]/10 bg-white p-5 md:p-7"
-                    >
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <h3 className="text-lg font-semibold text-[#13231B]">Your cart</h3>
-                            <p className="text-sm text-[#5C6760]">
-                                Checkout will be added later. Cart quantities are saved in this browser; estimates are shown on each product.
-                            </p>
-                        </div>
-                        {cart.length === 0 ? (
-                            <p className="mt-4 text-sm text-[#5C6760]">Your cart is empty. Add fish to get started.</p>
-                        ) : (
-                            <ul className="mt-4 divide-y divide-[#13231B]/10">
-                                {cart.map((item) => {
-                                    const product = ALL_PRODUCTS.find(
-                                        (entry) => entry.id === item.productId
-                                    );
-                                    if (!product) return null;
-
-                                    return (
-                                        <li
-                                            key={item.productId}
-                                            className="flex flex-wrap items-center gap-3 py-4 first:pt-0 last:pb-0"
-                                        >
-                                            <div className="min-w-0 flex-1">
-                                                <p className="font-medium text-[#13231B]">{product.name}</p>
-                                                <p className="text-xs text-[#7A817B]">
-                                                    Estimated {formatNaira(getEstimatedPrice(product, item.quantity))}
-                                                </p>
-                                            </div>
-                                            <label className="flex items-center gap-2 text-sm text-[#5C6760]">
-                                                <span className="sr-only">{product.name} quantity in kilograms</span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => adjustCartQuantity(item.productId, -1)}
-                                                    disabled={item.quantity <= 1}
-                                                    aria-label={`Decrease ${product.name} by 1 kg`}
-                                                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#13231B]/15 text-[#13231B] transition-colors hover:bg-[#FAFAF7] disabled:cursor-not-allowed disabled:opacity-40"
-                                                >
-                                                    <Minus size={15} />
-                                                </button>
-                                                <span className="min-w-14 text-center text-[#13231B]">
-                                                    {item.quantity}
-                                                </span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => adjustCartQuantity(item.productId, 1)}
-                                                    aria-label={`Increase ${product.name} by 1 kg`}
-                                                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#13231B]/15 text-[#13231B] transition-colors hover:bg-[#FAFAF7]"
-                                                >
-                                                    <Plus size={15} />
-                                                </button>
-                                                kg
-                                            </label>
-                                            <button
-                                                type="button"
-                                                onClick={() => removeFromCart(item.productId)}
-                                                aria-label={`Remove ${product.name} from cart`}
-                                                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#5C6760] transition-colors hover:bg-[#FAFAF7] hover:text-[#13231B]"
-                                            >
-                                                <Trash2 size={17} />
-                                            </button>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        )}
-                        {cart.length > 0 && (
-                            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#13231B]/10 pt-4">
-                                <span className="font-semibold text-[#13231B]">Estimated cart total</span>
-                                <span className="text-lg font-bold text-[#13231B]">
-                                    {formatNaira(
-                                        cart.reduce((total, item) => {
-                                            const product = ALL_PRODUCTS.find(
-                                                (entry) => entry.id === item.productId
-                                            );
-                                            return product
-                                                ? total + getEstimatedPrice(product, item.quantity)
-                                                : total;
-                                        }, 0)
-                                    )}
-                                </span>
-                            </div>
-                        )}
-                    </section>
-                )}
 
                 {(cartError || cartNotice) && (
                     <p
