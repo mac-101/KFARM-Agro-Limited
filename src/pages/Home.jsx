@@ -7,6 +7,9 @@ import {
   Sprout,
   Users,
   GraduationCap,
+  MapPin,
+  Truck,
+  Store,
 } from "lucide-react";
 import Button from "../components/button";
 import heroImage from "../assets/IMG-20260928-WA0192(1).jpg";
@@ -262,9 +265,9 @@ function Hero() {
 /* --------------------------- 2. Intro / About --------------------------- */
 function AboutKfarm() {
   const points = [
-    { title: "Fresh Fish", copy: "Fish for everyday meals and different customer needs." },
-    { title: "Dry Fish", copy: "Fish prepared for customers who prefer a longer-lasting option." },
-    { title: "Fishery", copy: "Practical knowledge for people interested in learning fish farming." },
+    { title: "Location", copy: "Based in Abia State, Nigeria.", icon: MapPin },
+    { title: "Delivery Range", copy: "Nationwide delivery. Contact us to confirm service to your area.", icon: Truck },
+    { title: "Pickup", copy: "Order pickup is available in Aba.", icon: Store },
   ];
   return (
     <section className="py-24 md:py-28 bg-white">
@@ -297,7 +300,7 @@ function AboutKfarm() {
             {points.map((p) => (
               <div key={p.title} className="rounded-2xl bg-[#FAFAF7] border border-[#13231B]/8 p-7">
                 <div className="w-11 h-11 rounded-full bg-[#A6D83B]/20 flex items-center justify-center">
-                  <div className="w-3 h-3 rounded-full bg-[#A6D83B]" />
+                  <p.icon size={19} className="text-[#13231B]" strokeWidth={1.8} />
                 </div>
                 <h3 className="text-[#13231B] text-base font-semibold mt-5 mb-1.5">{p.title}</h3>
                 <p className="text-[#5C6760] text-sm leading-relaxed">{p.copy}</p>
@@ -419,13 +422,12 @@ function BrandStory() {
           <Reveal delay={120}>
             <p className="text-[#5C6760] text-sm font-semibold tracking-[0.15em] flex uppercase items-center gap-1 mb-3"> <div className="h-2 w-2 rounded-full bg-[#A6D83B]"></div> MEET THE FOUNDER</p>
             <h2 className="text-[#13231B] text-3xl md:text-4xl font-bold leading-tight">
-              Meet the founder of KFARM Agro Limited
-            </h2>
-            <blockquote className="text-[#5C6760] mt-5 leading-relaxed">
-              “Whether you're here to buy fish or learn fishery, we want you to leave with quality, knowledge, and confidence.”
-            </blockquote>
-            <p className="text-[#13231B] mt-4 font-semibold">
               Miss Nwogu Kamsirochi Anastesia
+            </h2>
+            <p className="text-[#5C6760] mt-5 leading-relaxed">
+              At KFARM, Miss Nwogu takes a practical, detail-focused approach
+              to fishery, with attention to pond management, feeding, fish
+              health, and harvesting.
             </p>
 
             <Button className="mt-9" text="Get in Touch" color="dark" href={WHATSAPP_LINK("Hi, I'd like to know more about KFARM.")} />
