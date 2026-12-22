@@ -5,6 +5,7 @@ import {
     formatNaira,
     getEstimatedPrice,
 } from "../data/fishProducts";
+import Button from "../components/button";
 import { getSavedCart, saveCart as persistCart } from "../utils/fishCart";
 
 function CartPage() {
@@ -172,6 +173,12 @@ function CartPage() {
                             <p className="mt-4 text-xs leading-relaxed text-[#5C6760]">
                                 Estimates are shown for planning. We’ll confirm the final price and availability when you contact us.
                             </p>
+                            <Button
+                                text="Proceed to checkout"
+                                color="dark"
+                                href="/checkout"
+                                className="mt-6 w-full justify-between"
+                            />
                         </aside>
                     </div>
                 )}

@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import ContactPage from "./pages/ContactPage";
 import WholesalePage from "./pages/WholesalePage";
 import CartPage from "./pages/CartPage";
+import CheckoutPage from "./pages/CheckoutPage";
 import { MessageCircle, Phone, X } from "lucide-react";
 import "./App.css";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
@@ -35,6 +36,10 @@ const PAGE_METADATA = {
   "/cart": {
     title: "Your Cart | KFARM Agro",
     description: "Review your selected fish and estimated order total from KFARM Agro Limited.",
+  },
+  "/checkout": {
+    title: "Checkout | KFARM Agro",
+    description: "Choose farm pickup or delivery and submit your KFARM Agro fish order.",
   },
 };
 
@@ -144,6 +149,7 @@ function AppContent() {
           <Route path="learn-fishery" element={<LearnFisheryPage />} />
           <Route path="varieties-wholesale" element={<WholesalePage />} />
           <Route path="cart" element={<CartPage />} />
+          <Route path="checkout" element={<CheckoutPage />} />
           <Route path="contact" element={<ContactPage />} />
         </Routes>
       </main>
