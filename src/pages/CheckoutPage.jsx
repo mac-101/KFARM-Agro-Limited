@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, CheckCircle2, Copy, MapPin, Truck } from "lucide-react";
+import {
+    ArrowLeft,
+    Check,
+    CheckCircle2,
+    Copy,
+    LoaderCircle,
+    MapPin,
+    Truck,
+} from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import {
     ALL_PRODUCTS,
@@ -69,6 +77,7 @@ function CheckoutPage() {
     const [cart] = useState(initialCart.items);
     const [cartError] = useState(initialCart.error);
     const [confirmation, setConfirmation] = useState(null);
+    const [confirmationAnimation, setConfirmationAnimation] = useState("loading");
     const [confirmationLoading, setConfirmationLoading] = useState(
         Boolean(requestedTracking)
     );
@@ -90,6 +99,24 @@ function CheckoutPage() {
         address: "",
         note: "",
     });
+
+    useEffect(() => {
+        if (!confirmation) return undefined;
+
+        const successTimer = window.setTimeout(
+            () => setConfirmationAnimation("success"),
+            850
+        );
+        const detailsTimer = window.setTimeout(
+            () => setConfirmationAnimation("complete"),
+            1500
+        );
+
+        return () => {
+            window.clearTimeout(successTimer);
+            window.clearTimeout(detailsTimer);
+        };
+    }, [confirmation]);
 
     const updateCustomer = (field, value) => {
         setCustomer((current) => ({ ...current, [field]: value }));
@@ -278,8 +305,51 @@ function CheckoutPage() {
             confirmation.deliveryFeeNgn ?? confirmation.deliveryFee;
         const totalNgn = confirmation.totalNgn ?? confirmation.total;
 
+        if (confirmationAnimation !== "complete") {
+            const isConfirmed = confirmationAnimation === "success";
+
+            return (
+                <section className="flex min-h-[60vh] items-center justify-center bg-[#FAFAF7] px-6 py-16">
+                    <div
+                        className="w-full max-w-md rounded-3xl border border-[#13231B]/10 bg-white px-6 py-12 text-center shadow-[0_8px_30px_rgba(19,35,27,0.06)]"
+                        role="status"
+                        aria-live="polite"
+                        aria-atomic="true"
+                    >
+                        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#A6D83B]/15">
+                            {isConfirmed ? (
+                                <Check
+                                    className="checkout-success-tick text-[#1B4332]"
+                                    size={40}
+                                    strokeWidth={3}
+                                    aria-hidden="true"
+                                />
+                            ) : (
+                                <LoaderCircle
+                                    className="animate-spin text-[#1B4332]"
+                                    size={38}
+                                    strokeWidth={2.5}
+                                    aria-hidden="true"
+                                />
+                            )}
+                        </div>
+                        <p className="mt-6 text-lg font-semibold text-[#13231B]">
+                            {isConfirmed
+                                ? "Payment confirmed"
+                                : "Confirming your order"}
+                        </p>
+                        <p className="mt-2 text-sm text-[#5C6760]">
+                            {isConfirmed
+                                ? "Your tracking details are ready."
+                                : "Just a moment while we prepare your tracking details."}
+                        </p>
+                    </div>
+                </section>
+            );
+        }
+
         return (
-            <section className="min-h-[60vh] bg-[#FAFAF7] py-16 md:py-24">
+            <section className="checkout-details-reveal min-h-[60vh] bg-[#FAFAF7] py-16 md:py-24">
                 <div className="mx-auto max-w-3xl px-6 md:px-10">
                     <div className="rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-10">
                         <CheckCircle2 className="text-[#1B4332]" size={42} />
