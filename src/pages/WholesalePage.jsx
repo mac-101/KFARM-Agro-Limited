@@ -142,9 +142,11 @@ function Navbtn() {
 function AddToCartButton({ product, quantity, estimatedPrice, onAdd }) {
     const textRef = useRef(null);
     const feedbackTimer = useRef(null);
+    const pendingAdd = useRef(false);
     const [hover, setHover] = useState(false);
     const [textWidth, setTextWidth] = useState(0);
     const [added, setAdded] = useState(false);
+    const [pending, setPending] = useState(false);
     const [feedbackKey, setFeedbackKey] = useState(0);
     const label = added ? "Added!" : `Add ${quantity} kg`;
     const GAP = 12;
@@ -159,13 +161,37 @@ function AddToCartButton({ product, quantity, estimatedPrice, onAdd }) {
         []
     );
 
-    const handleAdd = () => {
-        if (!onAdd()) return;
-
+    const completeAdd = () => {
         window.clearTimeout(feedbackTimer.current);
+        pendingAdd.current = false;
+        setPending(false);
+        if (!onAdd()) {
+            setHover(false);
+            return;
+        }
+
+        setHover(false);
         setAdded(true);
         setFeedbackKey((key) => key + 1);
         feedbackTimer.current = window.setTimeout(() => setAdded(false), 1400);
+    };
+
+    const handleAdd = () => {
+        if (pendingAdd.current) return;
+
+        const shouldWaitForAnimation =
+            (window.innerWidth < 768 || window.matchMedia("(hover: none)").matches) &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (!shouldWaitForAnimation) {
+            completeAdd();
+            return;
+        }
+
+        pendingAdd.current = true;
+        setPending(true);
+        setHover(true);
+        feedbackTimer.current = window.setTimeout(completeAdd, 550);
     };
 
     return (
@@ -173,9 +199,15 @@ function AddToCartButton({ product, quantity, estimatedPrice, onAdd }) {
             type="button"
             onClick={handleAdd}
             onMouseEnter={() => setHover(true)}
-            onMouseLeave={() => setHover(false)}
+            onMouseLeave={() => {
+                if (!pendingAdd.current) setHover(false);
+            }}
             onFocus={() => setHover(true)}
-            onBlur={() => setHover(false)}
+            onBlur={() => {
+                if (!pendingAdd.current) setHover(false);
+            }}
+            disabled={pending}
+            aria-busy={pending}
             aria-label={`Add ${quantity} kg of ${product.name} to cart for an estimated ${formatNaira(estimatedPrice)}`}
             className={`inline-flex min-h-10 min-w-0 flex-1 flex-col items-center justify-center rounded-full px-2 py-1 text-center text-white transition-[background-color,transform] duration-300 active:scale-95 motion-reduce:transition-none ${
                 added

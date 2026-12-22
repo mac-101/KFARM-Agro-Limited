@@ -28,6 +28,8 @@ export default function Button({
     const variant = BUTTON_VARIANTS[color] || BUTTON_VARIANTS.dark;
 
     const textRef = useRef(null);
+    const navigationTimer = useRef(null);
+    const navigationPending = useRef(false);
     const [hover, setHover] = useState(false);
     const [textWidth, setTextWidth] = useState(0);
 
@@ -38,10 +40,35 @@ export default function Button({
         if (textRef.current) setTextWidth(textRef.current.offsetWidth);
     }, [text]);
 
+    useEffect(
+        () => () => window.clearTimeout(navigationTimer.current),
+        []
+    );
+
+    const handleClick = (event) => {
+        const hasModifier = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+        const shouldWaitForAnimation =
+            !iconOnly &&
+            (window.innerWidth < 768 || window.matchMedia("(hover: none)").matches) &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (!shouldWaitForAnimation || hasModifier) return;
+
+        event.preventDefault();
+        if (navigationPending.current) return;
+
+        navigationPending.current = true;
+        setHover(true);
+        navigationTimer.current = window.setTimeout(() => {
+            window.location.assign(href);
+        }, 550);
+    };
+
     return (
         <a
             href={href}
             aria-label={ariaLabel}
+            onClick={handleClick}
             style={{width: width || undefined,
                 padding: iconOnly
                 ? undefined
@@ -51,7 +78,9 @@ export default function Button({
                 transition: "padding 0.5s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.3s"
             }}
             onMouseEnter={() => setHover(true)}
-            onMouseLeave={() => setHover(false)}
+            onMouseLeave={() => {
+                if (!navigationPending.current) setHover(false);
+            }}
 
             className={`inline-flex items-center
                  ${iconOnly
