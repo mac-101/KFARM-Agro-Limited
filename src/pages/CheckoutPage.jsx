@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ArrowLeft, CheckCircle2, MapPin, Truck } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, Check, CheckCircle2, Copy, MapPin, Truck } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import {
     ALL_PRODUCTS,
@@ -14,33 +14,76 @@ import {
     getSavedCart,
     saveCart as persistCart,
 } from "../utils/fishCart";
-import { getSavedOrder, saveOrder } from "../utils/orders";
 
-function createTrackingCode() {
-    const randomBytes = new Uint8Array(4);
-    window.crypto.getRandomValues(randomBytes);
-    const suffix = Array.from(randomBytes, (byte) =>
-        byte.toString(16).padStart(2, "0")
-    ).join("").toUpperCase();
-    const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+let paystackScriptPromise;
 
-    return `KF-${date}-${suffix}`;
+function loadPaystackScript() {
+    if (window.PaystackPop) return Promise.resolve(window.PaystackPop);
+    if (paystackScriptPromise) return paystackScriptPromise;
+
+    paystackScriptPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://js.paystack.co/v2/inline.js";
+        script.async = true;
+        script.onload = () => {
+            if (window.PaystackPop) {
+                resolve(window.PaystackPop);
+                return;
+            }
+            paystackScriptPromise = null;
+            reject(new Error("Paystack checkout could not be loaded."));
+        };
+        script.onerror = () => {
+            paystackScriptPromise = null;
+            reject(new Error("Paystack checkout could not be loaded."));
+        };
+        document.head.appendChild(script);
+    });
+
+    return paystackScriptPromise;
+}
+
+async function requestApi(url, options) {
+    const response = await fetch(url, options);
+    let data;
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("The server returned an invalid response.");
+    }
+
+    if (!response.ok) {
+        throw new Error(data?.error || "The request could not be completed.");
+    }
+
+    return data;
 }
 
 function CheckoutPage() {
     const [searchParams, setSearchParams] = useSearchParams();
+    const [requestedTracking] = useState(() => searchParams.get("tracking"));
+    const [requestedPaymentReference] = useState(() =>
+        searchParams.get("payment_reference")
+    );
     const [initialCart] = useState(getSavedCart);
     const [cart] = useState(initialCart.items);
     const [cartError] = useState(initialCart.error);
-    const [initialOrder] = useState(() =>
-        getSavedOrder(searchParams.get("tracking"))
+    const [confirmation, setConfirmation] = useState(null);
+    const [confirmationLoading, setConfirmationLoading] = useState(
+        Boolean(requestedTracking)
     );
-    const [confirmation, setConfirmation] = useState(initialOrder.order);
-    const [formError, setFormError] = useState(initialOrder.error);
+    const [confirmationError, setConfirmationError] = useState("");
+    const [formError, setFormError] = useState("");
     const [confirmationWarning, setConfirmationWarning] = useState("");
+    const [copyStatus, setCopyStatus] = useState("");
+    const [paymentState, setPaymentState] = useState({
+        status: "idle",
+        reference: "",
+    });
     const [fulfillment, setFulfillment] = useState("");
     const [customer, setCustomer] = useState({
         fullName: "",
+        email: "",
         phone: "",
         state: "",
         town: "",
@@ -62,8 +105,72 @@ function CheckoutPage() {
     const deliveryFee =
         fulfillment === "pickup" ? 0 : deliveryQuote?.fee ?? null;
     const total = deliveryFee === null ? null : subtotal + deliveryFee;
+    const verificationInProgress = useRef("");
 
-    const handleSubmit = (event) => {
+    const verifyPayment = useCallback(async (reference) => {
+        if (verificationInProgress.current === reference) return;
+        verificationInProgress.current = reference;
+
+        try {
+            const result = await requestApi("/api/payments/verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ reference }),
+            });
+            const clearCartResult = persistCart([]);
+            if (!clearCartResult.saved) {
+                setConfirmationWarning(
+                    "Your order is saved, but this browser could not clear the cart."
+                );
+            }
+
+            setConfirmation(result.order);
+            setPaymentState({ status: "complete", reference });
+            setSearchParams(
+                { tracking: result.order.trackingCode },
+                { replace: true }
+            );
+        } catch (error) {
+            setPaymentState({ status: "verification_failed", reference });
+            setFormError(
+                error instanceof Error
+                    ? error.message
+                    : "The payment could not be confirmed. Keep your reference and retry."
+            );
+        } finally {
+            verificationInProgress.current = "";
+        }
+    }, [setSearchParams]);
+
+    useEffect(() => {
+        if (requestedPaymentReference || !requestedTracking) return undefined;
+
+        let cancelled = false;
+        requestApi(
+            `/api/orders/track?code=${encodeURIComponent(requestedTracking)}`
+        )
+            .then((result) => {
+                if (!cancelled) setConfirmation(result.order);
+            })
+            .catch((error) => {
+                if (!cancelled) {
+                    setConfirmationError(
+                        error instanceof Error
+                            ? error.message
+                            : "The order could not be loaded. Please try again."
+                    );
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setConfirmationLoading(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [requestedPaymentReference, requestedTracking]);
+
+    const handleSubmit = async (event) => {
         event.preventDefault();
         setFormError("");
         setConfirmationWarning("");
@@ -77,136 +184,188 @@ function CheckoutPage() {
             return;
         }
 
-        let trackingCode;
         try {
-            trackingCode = createTrackingCode();
-        } catch {
-            setFormError("A tracking reference could not be created. Please try again.");
-            return;
-        }
-
-        const order = {
-            trackingCode,
-            createdAt: new Date().toISOString(),
-            status: "pending_confirmation",
-            payment: {
-                provider: "paystack",
-                status: "not_integrated",
-                reference: null,
-            },
-            customer: {
-                fullName: customer.fullName.trim(),
-                phone: customer.phone.trim(),
-                state: fulfillment === "pickup" ? "Abia" : customer.state,
-                town:
-                    fulfillment === "pickup"
-                        ? "Asa Ukwa West"
-                        : customer.town.trim(),
-                address:
-                    fulfillment === "pickup"
-                        ? "Farm pickup"
-                        : customer.address.trim(),
-                note: customer.note.trim(),
-            },
-            fulfillment: {
-                method: fulfillment,
-                region:
-                    fulfillment === "pickup"
-                        ? "Farm pickup"
-                        : deliveryQuote.region,
-                deliveryFee,
-            },
-            items: cart.map((item) => {
-                const product = ALL_PRODUCTS.find(
-                    (entry) => entry.id === item.productId
+            setPaymentState({ status: "initializing", reference: "" });
+            const PaystackPop = await loadPaystackScript();
+            const checkout = await requestApi("/api/payments/initialize", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    customer: {
+                        fullName: customer.fullName,
+                        email: customer.email,
+                        phone: customer.phone,
+                    },
+                    fulfillment: {
+                        method: fulfillment,
+                        state: customer.state,
+                        town: customer.town,
+                        address: customer.address,
+                    },
+                    note: customer.note,
+                    items: cart,
+                }),
+            });
+            if (checkout.amountKobo !== Math.round(total * 100)) {
+                throw new Error(
+                    "The checkout total changed. Refresh the page and review your cart before paying."
                 );
-                return {
-                    productId: item.productId,
-                    productName: product?.name ?? item.productId,
-                    quantity: item.quantity,
-                    estimatedTotal: product
-                        ? getEstimatedPrice(product, item.quantity)
-                        : 0,
-                };
-            }),
-            subtotal,
-            deliveryFee,
-            total,
-        };
+            }
 
-        const saveResult = saveOrder(order);
-        if (!saveResult.saved) {
-            setFormError(saveResult.error);
-            return;
-        }
-
-        const clearCartResult = persistCart([]);
-        if (!clearCartResult.saved) {
-            setConfirmationWarning(
-                "Your order reference was saved, but this browser could not clear the cart."
+            setPaymentState({
+                status: "awaiting_payment",
+                reference: checkout.reference,
+            });
+            new PaystackPop().resumeTransaction(checkout.accessCode, {
+                onSuccess: () => {
+                    setPaymentState({
+                        status: "verifying",
+                        reference: checkout.reference,
+                    });
+                    setFormError("");
+                    setSearchParams(
+                        { payment_reference: checkout.reference },
+                        { replace: true }
+                    );
+                    void verifyPayment(checkout.reference);
+                },
+                onCancel: () => {
+                    setPaymentState({ status: "idle", reference: "" });
+                    setFormError("Payment was cancelled. No order was saved.");
+                },
+                onBankTransferConfirmationPending: () => {
+                    setPaymentState({
+                        status: "verifying",
+                        reference: checkout.reference,
+                    });
+                    setFormError("");
+                    setSearchParams(
+                        { payment_reference: checkout.reference },
+                        { replace: true }
+                    );
+                    void verifyPayment(checkout.reference);
+                },
+                onError: (error) => {
+                    setPaymentState({ status: "idle", reference: "" });
+                    setFormError(
+                        error?.message || "Paystack checkout could not be opened. Please try again."
+                    );
+                },
+            });
+        } catch (error) {
+            setPaymentState({ status: "idle", reference: "" });
+            setFormError(
+                error instanceof Error
+                    ? error.message
+                    : "Checkout could not start. Please try again."
             );
         }
+    };
 
-        setConfirmation(order);
-        setSearchParams({ tracking: trackingCode }, { replace: true });
+    const copyTrackingCode = async () => {
+        try {
+            await navigator.clipboard.writeText(confirmation.trackingCode);
+            setCopyStatus("Tracking code copied.");
+        } catch {
+            setCopyStatus("Copy is unavailable here. Select the code to copy it.");
+        }
     };
 
     if (confirmation) {
+        const fulfillmentMethod =
+            confirmation.fulfillmentMethod ?? confirmation.fulfillment?.method;
+        const deliveryFeeNgn =
+            confirmation.deliveryFeeNgn ?? confirmation.deliveryFee;
+        const totalNgn = confirmation.totalNgn ?? confirmation.total;
+
         return (
             <section className="min-h-[60vh] bg-[#FAFAF7] py-16 md:py-24">
                 <div className="mx-auto max-w-3xl px-6 md:px-10">
                     <div className="rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-10">
                         <CheckCircle2 className="text-[#1B4332]" size={42} />
                         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#5C6760]">
-                            Checkout complete
+                            Paystack test payment verified
                         </p>
                         <h1 className="mt-2 text-3xl font-bold text-[#13231B]">
-                            Your order reference is ready.
+                            Your paid order is saved.
                         </h1>
                         <p className="mt-3 text-sm leading-relaxed text-[#5C6760]">
-                            This prototype stores order details in this browser only. KFARM cannot view or track the order until the database is connected.
+                            Your Paystack reference is also your KFARM tracking code. Copy it and keep it to check your order status later.
                         </p>
                         <div className="mt-6 rounded-2xl bg-[#FAFAF7] p-5">
                             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#5C6760]">
-                                Tracking reference
+                                Tracking code
                             </p>
-                            <p className="mt-2 break-all text-xl font-bold tracking-wide text-[#13231B]">
+                            <p className="mt-2 select-all break-all text-xl font-bold tracking-wide text-[#13231B]">
                                 {confirmation.trackingCode}
                             </p>
+                            <button
+                                type="button"
+                                onClick={copyTrackingCode}
+                                className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#13231B]/15 px-4 py-2 text-sm font-semibold text-[#13231B] transition-colors hover:bg-white"
+                            >
+                                {copyStatus === "Tracking code copied." ? (
+                                    <Check size={16} />
+                                ) : (
+                                    <Copy size={16} />
+                                )}
+                                {copyStatus === "Tracking code copied."
+                                    ? "Copied"
+                                    : "Copy tracking code"}
+                            </button>
+                            {copyStatus && (
+                                <p role="status" className="mt-2 text-xs text-[#5C6760]">
+                                    {copyStatus}
+                                </p>
+                            )}
                         </div>
                         <div className="mt-5 rounded-2xl border border-[#13231B]/10 p-5">
                             <h2 className="font-semibold text-[#13231B]">Order summary</h2>
                             <ul className="mt-3 space-y-2">
-                                {confirmation.items.map((item) => (
-                                    <li
-                                        key={item.productId}
-                                        className="flex justify-between gap-3 text-sm"
-                                    >
-                                        <span className="text-[#5C6760]">
-                                            {item.productName} · {item.quantity} kg
-                                        </span>
-                                        <span className="shrink-0 font-medium text-[#13231B]">
-                                            {formatNaira(item.estimatedTotal)}
-                                        </span>
-                                    </li>
-                                ))}
+                                {(confirmation.items ?? []).map((item, index) => {
+                                    const itemTotal =
+                                        item.estimatedTotal ??
+                                        (item.unitPriceNgn == null
+                                            ? null
+                                            : Number(item.unitPriceNgn) *
+                                                Number(item.quantity));
+                                    return (
+                                        <li
+                                            key={`${item.productId ?? item.fishType}-${item.form}-${index}`}
+                                            className="flex justify-between gap-3 text-sm"
+                                        >
+                                            <span className="text-[#5C6760]">
+                                                {item.productName ??
+                                                    `${item.form} ${item.fishType}`}{" "}
+                                                · {item.quantity} {item.unit ?? "kg"}
+                                            </span>
+                                            <span className="shrink-0 font-medium text-[#13231B]">
+                                                {itemTotal == null
+                                                    ? "Price pending"
+                                                    : formatNaira(itemTotal)}
+                                            </span>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                             <div className="mt-4 space-y-2 border-t border-[#13231B]/10 pt-4 text-sm">
                                 <p className="flex justify-between gap-3">
                                     <span className="text-[#5C6760]">
-                                        {confirmation.fulfillment.method === "pickup"
+                                        {fulfillmentMethod === "pickup"
                                             ? "Farm pickup"
-                                            : `${confirmation.fulfillment.region} delivery`}
+                                            : `${confirmation.region ?? "Delivery"} delivery`}
                                     </span>
                                     <span className="font-medium text-[#13231B]">
-                                        {confirmation.deliveryFee === 0
+                                        {deliveryFeeNgn === 0
                                             ? "Free"
-                                            : formatNaira(confirmation.deliveryFee)}
+                                            : formatNaira(deliveryFeeNgn)}
                                     </span>
                                 </p>
                                 <p className="flex justify-between gap-3 font-semibold text-[#13231B]">
-                                    <span>Estimated total</span>
-                                    <span>{formatNaira(confirmation.total)}</span>
+                                    <span>Total paid</span>
+                                    <span>
+                                        {totalNgn == null ? "Price pending" : formatNaira(totalNgn)}
+                                    </span>
                                 </p>
                             </div>
                         </div>
@@ -230,7 +389,7 @@ function CheckoutPage() {
                             </a>
                         </div>
                         <p className="mt-6 text-xs leading-relaxed text-[#5C6760]">
-                            Paystack is not connected yet; no payment was taken. These delivery rates are temporary estimates and should be confirmed before launch.
+                            This checkout uses Paystack test mode. Fish prices and delivery rates are provisional and must be finalized before switching to live payments.
                         </p>
                     </div>
                 </div>
@@ -238,15 +397,59 @@ function CheckoutPage() {
         );
     }
 
-    if (searchParams.has("tracking")) {
+    if (requestedPaymentReference) {
         return (
             <section className="min-h-[60vh] bg-[#FAFAF7] py-16 md:py-24">
-                <div className="mx-auto max-w-3xl px-6 md:px-10">
-                    <p role="alert" className="rounded-2xl bg-white p-6 text-[#5C6760]">
-                        {formError || "That tracking reference is not saved in this browser."}
-                    </p>
-                    <a href="/cart" className="mt-5 inline-flex font-semibold text-[#1B4332]">
-                        Return to cart
+                <div className="mx-auto max-w-3xl rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-10">
+                    {confirmationLoading ? (
+                        <p role="status" className="text-[#5C6760]">
+                            Confirming your payment and saving your order…
+                        </p>
+                    ) : (
+                        <>
+                            <p role="alert" className="text-sm text-red-700">
+                                {formError ||
+                                    "Payment confirmation is still pending. Do not pay again; retry with this reference."}
+                            </p>
+                            <p className="mt-4 break-all font-bold text-[#13231B]">
+                                {requestedPaymentReference}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setPaymentState({
+                                        status: "verifying",
+                                        reference: requestedPaymentReference,
+                                    });
+                                    setFormError("");
+                                    void verifyPayment(requestedPaymentReference);
+                                }}
+                                className="mt-5 rounded-full bg-[#13231B] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1E3A2C]"
+                            >
+                                Retry order confirmation
+                            </button>
+                        </>
+                    )}
+                </div>
+            </section>
+        );
+    }
+
+    if (requestedTracking) {
+        return (
+            <section className="min-h-[60vh] bg-[#FAFAF7] py-16 md:py-24">
+                <div className="mx-auto max-w-3xl rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-10">
+                    {confirmationLoading ? (
+                        <p role="status" className="text-[#5C6760]">
+                            Loading order status…
+                        </p>
+                    ) : (
+                        <p role="alert" className="text-sm text-red-700">
+                            {confirmationError || "No order was found for that tracking code."}
+                        </p>
+                    )}
+                    <a href="/varieties-wholesale" className="mt-5 inline-flex font-semibold text-[#1B4332]">
+                        Continue shopping
                     </a>
                 </div>
             </section>
@@ -287,7 +490,7 @@ function CheckoutPage() {
                         Checkout
                     </h1>
                     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5C6760]">
-                        Add your contact details and choose farm pickup or delivery. Delivery estimates are currently based on Nigerian regions.
+                        Add your contact details and choose farm pickup or delivery. Paystack requires an email address; test payments use the displayed fish and delivery estimates.
                     </p>
                 </div>
 
@@ -315,6 +518,19 @@ function CheckoutPage() {
                                         value={customer.fullName}
                                         onChange={(event) =>
                                             updateCustomer("fullName", event.target.value)
+                                        }
+                                        className="mt-2 w-full rounded-xl border border-[#13231B]/15 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4332]"
+                                    />
+                                </label>
+                                <label className="text-sm font-medium text-[#13231B]">
+                                    Email address
+                                    <input
+                                        required
+                                        type="email"
+                                        autoComplete="email"
+                                        value={customer.email}
+                                        onChange={(event) =>
+                                            updateCustomer("email", event.target.value)
                                         }
                                         className="mt-2 w-full rounded-xl border border-[#13231B]/15 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4332]"
                                     />
@@ -513,17 +729,48 @@ function CheckoutPage() {
                             </div>
                         </div>
                         <p className="mt-4 text-xs leading-relaxed text-[#5C6760]">
-                            Delivery fees are temporary estimates. Final availability and charges must be confirmed before payment.
+                            Paystack test mode charges this displayed estimate. Final fish prices and delivery rates must be confirmed before live payments are enabled.
                         </p>
+                        {paymentState.status === "verification_failed" && (
+                            <div role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800">
+                                <p>{formError}</p>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setPaymentState({
+                                            status: "verifying",
+                                            reference: paymentState.reference,
+                                        });
+                                        setFormError("");
+                                        void verifyPayment(paymentState.reference);
+                                    }}
+                                    className="mt-3 font-semibold underline"
+                                >
+                                    Retry order confirmation
+                                </button>
+                            </div>
+                        )}
                         <button
                             type="submit"
-                            disabled={!fulfillment || total === null}
+                            disabled={
+                                !fulfillment ||
+                                total === null ||
+                                ["initializing", "awaiting_payment", "verifying", "verification_failed"].includes(
+                                    paymentState.status
+                                )
+                            }
                             className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#13231B] px-5 py-3.5 text-sm font-semibold text-white transition-[background-color,transform] duration-300 hover:bg-[#1E3A2C] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            Place order
+                            {paymentState.status === "initializing"
+                                ? "Preparing Paystack…"
+                                : paymentState.status === "awaiting_payment"
+                                    ? "Complete payment in Paystack…"
+                                    : paymentState.status === "verifying"
+                                        ? "Confirming payment…"
+                                        : "Pay with Paystack (test)"}
                         </button>
                         <p className="mt-3 text-center text-xs text-[#5C6760]">
-                            No account or payment is required now.
+                            Payment is verified on the server before the order is stored.
                         </p>
                     </aside>
                 </form>

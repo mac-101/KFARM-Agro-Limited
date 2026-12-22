@@ -2,6 +2,7 @@ import catfishImage from "../assets/IMG-20260928-WA0195.jpg";
 import tilapiaImage from "../assets/IMG-20260928-WA0184.jpg";
 import dryFishImage from "../assets/IMG-20260928-WA0193.jpg";
 import dryTilapiaImage from "../assets/IMG-20260928-WA0185.jpg";
+import { FISH_PRICING, getUnitPrice } from "./fishPricing";
 
 export const PRODUCTS = {
     fresh: [
@@ -10,7 +11,7 @@ export const PRODUCTS = {
             name: "Fresh Catfish",
             img: catfishImage,
             copy: "Fresh catfish with a firm, meaty texture, available live or freshly dressed.",
-            prices: { oneKg: 1500, fiveKg: 7000, tenKg: 13000 },
+            prices: FISH_PRICING["fresh-catfish"].prices,
             details: [
                 { label: "Category", value: "Fresh fish" },
                 { label: "Preparation", value: "Live or freshly dressed" },
@@ -21,7 +22,7 @@ export const PRODUCTS = {
             name: "Fresh Tilapia",
             img: tilapiaImage,
             copy: "Fresh tilapia with a mild flavor, suitable for a variety of home and commercial meals.",
-            prices: { oneKg: 1700, fiveKg: 8000, tenKg: 15000 },
+            prices: FISH_PRICING["fresh-tilapia"].prices,
             details: [
                 { label: "Category", value: "Fresh fish" },
                 { label: "Flavor", value: "Mild and delicate" },
@@ -34,7 +35,7 @@ export const PRODUCTS = {
             name: "Dry Catfish",
             img: dryFishImage,
             copy: "Smoked and dried catfish, a convenient option for soups and stews.",
-            prices: { oneKg: 4000, fiveKg: 19000, tenKg: 36000 },
+            prices: FISH_PRICING["dry-catfish"].prices,
             details: [
                 { label: "Category", value: "Smoked and dried fish" },
                 { label: "Preparation", value: "Smoked" },
@@ -45,7 +46,7 @@ export const PRODUCTS = {
             name: "Dry Tilapia",
             img: dryTilapiaImage,
             copy: "Smoked and dried tilapia, ready to add to soups and stews.",
-            prices: { oneKg: 3500, fiveKg: 16500, tenKg: 31000 },
+            prices: FISH_PRICING["dry-tilapia"].prices,
             details: [
                 { label: "Category", value: "Smoked and dried fish" },
                 { label: "Preparation", value: "Smoked" },
@@ -69,12 +70,7 @@ export const formatNaira = (price) =>
     }).format(price);
 
 export const getEstimatedPrice = (product, quantity) => {
-    const pricePerKg =
-        quantity >= 10
-            ? product.prices.tenKg / 10
-            : quantity >= 5
-                ? product.prices.fiveKg / 5
-                : product.prices.oneKg;
+    const pricePerKg = getUnitPrice(product.id, quantity);
 
     return Math.round(pricePerKg * quantity);
 };
