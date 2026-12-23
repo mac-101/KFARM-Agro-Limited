@@ -57,12 +57,59 @@
 	}
 }
 
+@keyframes tracking-current-step {
+	50% {
+		opacity: 0.68;
+	}
+}
+
+@keyframes tracking-truck-drive {
+	0% {
+		left: 0;
+		opacity: 0;
+	}
+	8% {
+		opacity: 1;
+	}
+	92% {
+		left: calc(100% - 3rem);
+		opacity: 1;
+	}
+	100% {
+		left: calc(100% - 3rem);
+		opacity: 0;
+	}
+}
+
+@keyframes tracking-location-reveal {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
 .checkout-success-tick {
 	animation: checkout-success-tick 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .checkout-details-reveal {
 	animation: checkout-details-reveal 360ms ease-out both;
+}
+
+.tracking-current-step {
+	animation: tracking-current-step 2.4s ease-in-out infinite;
+}
+
+.tracking-truck-drive {
+	animation: tracking-truck-drive 2.8s linear infinite;
+}
+
+.tracking-location-reveal {
+	animation: tracking-location-reveal 260ms ease-out both;
 }
 
 html {
@@ -79,7 +126,16 @@ html {
 	}
 
 	.checkout-success-tick,
-	.checkout-details-reveal {
+	.checkout-details-reveal,
+	.tracking-current-step,
+	.tracking-location-reveal,
+	.tracking-truck-drive,
+	.motion-safe\:animate-spin {
 		animation: none;
+	}
+
+	.tracking-truck-drive {
+		left: calc(50% - 1.5rem);
+		opacity: 1;
 	}
 }

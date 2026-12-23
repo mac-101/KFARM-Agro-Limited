@@ -177,7 +177,7 @@ function CartPage() {
                                 text="Proceed to checkout"
                                 color="dark"
                                 href="/checkout"
-                                className="mt-6 w-full justify-between"
+                                className="mt-6 w-full "
                             />
                         </aside>
                     </div>

@@ -40,12 +40,17 @@ test("Vite dev server routes checkout API requests to the server handlers", asyn
             fetch(`${baseUrl}/api/orders/track?code=invalid`, {
                 headers: { Connection: "close" },
             }),
+            fetch(`${baseUrl}/api/orders/location`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Connection: "close" },
+                body: "{}",
+            }),
         ];
 
         const responses = await Promise.all(requests);
         assert.deepEqual(
             responses.map((response) => response.status),
-            [400, 400, 400]
+            [400, 400, 400, 400]
         );
         for (const response of responses) {
             assert.equal(response.headers.get("content-type"), "application/json; charset=utf-8");

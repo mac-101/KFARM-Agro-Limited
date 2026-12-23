@@ -160,6 +160,10 @@ function Navbar() {
             link: "/varieties-wholesale"
         },
         {
+            text: "Track Order",
+            link: "/track-order"
+        },
+        {
             text: "Learn Fishery",
             link: "/learn-fishery"
         },

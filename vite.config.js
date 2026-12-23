@@ -54,15 +54,17 @@ function localApiPlugin() {
     name: 'kf-local-api',
     apply: 'serve',
     async configureServer(server) {
-      const [initialize, verify, track] = await Promise.all([
+      const [initialize, verify, track, location] = await Promise.all([
         import('./api/payments/initialize.js'),
         import('./api/payments/verify.js'),
         import('./api/orders/track.js'),
+        import('./api/orders/location.js'),
       ])
       const handlers = new Map([
         ['/api/payments/initialize', initialize.default],
         ['/api/payments/verify', verify.default],
         ['/api/orders/track', track.default],
+        ['/api/orders/location', location.default],
       ])
 
       server.middlewares.use(async (request, response, next) => {

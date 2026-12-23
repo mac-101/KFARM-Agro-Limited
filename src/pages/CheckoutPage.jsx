@@ -9,6 +9,7 @@ import {
     Truck,
 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
+import Button from "../components/button";
 import {
     ALL_PRODUCTS,
     formatNaira,
@@ -351,47 +352,61 @@ function CheckoutPage() {
         return (
             <section className="checkout-details-reveal min-h-[60vh] bg-[#FAFAF7] py-16 md:py-24">
                 <div className="mx-auto max-w-3xl px-6 md:px-10">
-                    <div className="rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-10">
-                        <CheckCircle2 className="text-[#1B4332]" size={42} />
-                        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#5C6760]">
-                            Paystack test payment verified
-                        </p>
-                        <h1 className="mt-2 text-3xl font-bold text-[#13231B]">
-                            Your paid order is saved.
-                        </h1>
-                        <p className="mt-3 text-sm leading-relaxed text-[#5C6760]">
-                            Your Paystack reference is also your KFARM tracking code. Copy it and keep it to check your order status later.
-                        </p>
-                        <div className="mt-6 rounded-2xl bg-[#FAFAF7] p-5">
-                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#5C6760]">
-                                Tracking code
-                            </p>
-                            <p className="mt-2 select-all break-all text-xl font-bold tracking-wide text-[#13231B]">
-                                {confirmation.trackingCode}
-                            </p>
-                            <button
-                                type="button"
-                                onClick={copyTrackingCode}
-                                className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#13231B]/15 px-4 py-2 text-sm font-semibold text-[#13231B] transition-colors hover:bg-white"
-                            >
-                                {copyStatus === "Tracking code copied." ? (
-                                    <Check size={16} />
-                                ) : (
-                                    <Copy size={16} />
-                                )}
-                                {copyStatus === "Tracking code copied."
-                                    ? "Copied"
-                                    : "Copy tracking code"}
-                            </button>
-                            {copyStatus && (
-                                <p role="status" className="mt-2 text-xs text-[#5C6760]">
-                                    {copyStatus}
+                    <div className="overflow-hidden rounded-3xl border border-[#13231B]/10 bg-white shadow-[0_12px_40px_rgba(19,35,27,0.1)]">
+                        <header className="relative overflow-hidden bg-[#1B4332] px-6 py-9 text-white md:px-10 md:py-11">
+                            <div
+                                aria-hidden="true"
+                                className="absolute -right-12 -top-20 h-64 w-64 rounded-full border-[32px] border-white/5"
+                            />
+                            <div className="relative">
+                                <span className="inline-flex items-center gap-2 rounded-full bg-[#A6D83B] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#13231B]">
+                                    <CheckCircle2 size={16} aria-hidden="true" />
+                                    Payment verified
+                                </span>
+                                <h1 className="mt-5 text-3xl font-bold md:text-4xl">
+                                    Your order is confirmed.
+                                </h1>
+                                <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80">
+                                    Your payment was successful and your order has been saved. Keep your tracking code to check its progress.
                                 </p>
-                            )}
-                        </div>
-                        <div className="mt-5 rounded-2xl border border-[#13231B]/10 p-5">
-                            <h2 className="font-semibold text-[#13231B]">Order summary</h2>
-                            <ul className="mt-3 space-y-2">
+                            </div>
+                        </header>
+
+                        <div className="p-5 md:p-10">
+                            <div className="rounded-2xl border border-[#A6D83B]/50 bg-[#A6D83B]/10 p-5 md:p-6">
+                                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#1B4332]">
+                                    Your tracking code
+                                </p>
+                                <p className="mt-2 select-all break-all text-2xl font-bold tracking-wide text-[#13231B] md:text-3xl">
+                                    {confirmation.trackingCode}
+                                </p>
+                                <p className="mt-2 text-sm text-[#5C6760]">
+                                    This is also your Paystack reference.
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={copyTrackingCode}
+                                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#A6D83B] px-4 py-2.5 text-sm font-bold text-[#13231B] transition-colors hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332]"
+                                >
+                                    {copyStatus === "Tracking code copied." ? (
+                                        <Check size={16} />
+                                    ) : (
+                                        <Copy size={16} />
+                                    )}
+                                    {copyStatus === "Tracking code copied."
+                                        ? "Copied"
+                                        : "Copy tracking code"}
+                                </button>
+                                {copyStatus && (
+                                    <p role="status" className="mt-2 text-xs font-medium text-[#1B4332]">
+                                        {copyStatus}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="mt-6 rounded-2xl border border-[#13231B]/10 p-5 md:p-6">
+                                <h2 className="font-semibold text-[#13231B]">Order summary</h2>
+                                <ul className="mt-4 space-y-3">
                                 {(confirmation.items ?? []).map((item, index) => {
                                     const itemTotal =
                                         item.estimatedTotal ??
@@ -417,50 +432,52 @@ function CheckoutPage() {
                                         </li>
                                     );
                                 })}
-                            </ul>
-                            <div className="mt-4 space-y-2 border-t border-[#13231B]/10 pt-4 text-sm">
-                                <p className="flex justify-between gap-3">
-                                    <span className="text-[#5C6760]">
-                                        {fulfillmentMethod === "pickup"
-                                            ? "Farm pickup"
-                                            : `${confirmation.region ?? "Delivery"} delivery`}
-                                    </span>
-                                    <span className="font-medium text-[#13231B]">
-                                        {deliveryFeeNgn === 0
-                                            ? "Free"
-                                            : formatNaira(deliveryFeeNgn)}
-                                    </span>
+                                </ul>
+                                <div className="mt-5 space-y-3 border-t border-[#13231B]/10 pt-4 text-sm">
+                                    <p className="flex justify-between gap-3">
+                                        <span className="text-[#5C6760]">
+                                            {fulfillmentMethod === "pickup"
+                                                ? "Farm pickup"
+                                                : `${confirmation.region ?? "Delivery"} delivery`}
+                                        </span>
+                                        <span className="font-medium text-[#13231B]">
+                                            {deliveryFeeNgn === 0
+                                                ? "Free"
+                                                : formatNaira(deliveryFeeNgn)}
+                                        </span>
+                                    </p>
+                                    <p className="flex justify-between gap-3 border-t border-[#13231B]/10 pt-3 font-bold text-[#13231B]">
+                                        <span>Total paid</span>
+                                        <span>
+                                            {totalNgn == null ? "Price pending" : formatNaira(totalNgn)}
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                            {confirmationWarning && (
+                                <p role="alert" className="mt-4 text-sm text-amber-800">
+                                    {confirmationWarning}
                                 </p>
-                                <p className="flex justify-between gap-3 font-semibold text-[#13231B]">
-                                    <span>Total paid</span>
-                                    <span>
-                                        {totalNgn == null ? "Price pending" : formatNaira(totalNgn)}
-                                    </span>
-                                </p>
+                            )}
+                            <div className="mt-7 flex flex-wrap items-center gap-3">
+                                <Button
+                                    text="Track this order"
+                                    color="light"
+                                    href={`/track-order/${encodeURIComponent(confirmation.trackingCode)}`}
+                                />
+                                <Button
+                                    text="Continue shopping"
+                                    color="dark"
+                                    href="/varieties-wholesale"
+                                />
+                                <a
+                                    href="/cart"
+                                    className="px-2 py-3 text-sm font-semibold text-[#1B4332] underline decoration-[#A6D83B] decoration-2 underline-offset-4 transition-colors hover:text-[#13231B]"
+                                >
+                                    View cart
+                                </a>
                             </div>
                         </div>
-                        {confirmationWarning && (
-                            <p role="alert" className="mt-4 text-sm text-amber-800">
-                                {confirmationWarning}
-                            </p>
-                        )}
-                        <div className="mt-6 flex flex-wrap gap-3">
-                            <a
-                                href="/varieties-wholesale"
-                                className="inline-flex items-center justify-center rounded-full bg-[#13231B] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1E3A2C]"
-                            >
-                                Continue shopping
-                            </a>
-                            <a
-                                href="/cart"
-                                className="inline-flex items-center justify-center rounded-full border border-[#13231B]/15 px-6 py-3 text-sm font-semibold text-[#13231B] transition-colors hover:bg-[#FAFAF7]"
-                            >
-                                View cart
-                            </a>
-                        </div>
-                        <p className="mt-6 text-xs leading-relaxed text-[#5C6760]">
-                            This checkout uses Paystack test mode. Fish prices and delivery rates are provisional and must be finalized before switching to live payments.
-                        </p>
                     </div>
                 </div>
             </section>

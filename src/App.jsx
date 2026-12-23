@@ -7,6 +7,8 @@ import ContactPage from "./pages/ContactPage";
 import WholesalePage from "./pages/WholesalePage";
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
+import TrackOrderPage from "./pages/TrackOrderPage";
+import TrackOrderRecoveryPage from "./pages/TrackOrderRecoveryPage";
 import { MessageCircle, Phone, X } from "lucide-react";
 import "./App.css";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
@@ -41,13 +43,23 @@ const PAGE_METADATA = {
     title: "Checkout | KFARM Agro",
     description: "Choose farm pickup or delivery and submit your KFARM Agro fish order.",
   },
+  "/track-order": {
+    title: "Track Your Order | KFARM Agro",
+    description: "Enter your KFARM Agro tracking code to check the latest order status.",
+  },
+  "/track-order/recover": {
+    title: "Find Your Tracking Code | KFARM Agro",
+    description: "Learn how to find a missing KFARM Agro order tracking code.",
+  },
 };
 
 function PageMetadata() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const metadata = PAGE_METADATA[pathname] ?? PAGE_METADATA["/"];
+    const metadata =
+      PAGE_METADATA[pathname] ??
+      (pathname.startsWith("/track-order/") ? PAGE_METADATA["/track-order"] : PAGE_METADATA["/"]);
     const pageUrl = new URL(pathname, window.location.origin).href;
     const imageUrl = new URL("/og-kfarm.jpg", window.location.origin).href;
 
@@ -150,6 +162,9 @@ function AppContent() {
           <Route path="varieties-wholesale" element={<WholesalePage />} />
           <Route path="cart" element={<CartPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="track-order" element={<TrackOrderPage />} />
+          <Route path="track-order/recover" element={<TrackOrderRecoveryPage />} />
+          <Route path="track-order/:code" element={<TrackOrderPage />} />
           <Route path="contact" element={<ContactPage />} />
         </Routes>
       </main>
