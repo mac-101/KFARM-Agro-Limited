@@ -20,6 +20,10 @@ export default function Button({
     text,
     color = "dark",
     href = "#",
+    as = "a",
+    type = "button",
+    onClick,
+    disabled = false,
     width,
     className = "",
     ariaLabel = text,
@@ -46,6 +50,11 @@ export default function Button({
     );
 
     const handleClick = (event) => {
+        if (as === "button") {
+            onClick?.(event);
+            return;
+        }
+
         const hasModifier = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
         const shouldWaitForAnimation =
             !iconOnly &&
@@ -64,58 +73,79 @@ export default function Button({
         }, 550);
     };
 
+    const buttonContent = iconOnly ? (
+        <ChevronRight size={18} className={color === "light" ? "text-[#13231B]" : "text-white"} />
+    ) : (
+        <>
+            <span
+                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${variant.badge}`}
+                style={{
+                    transition: "transform 0.5s cubic-bezier(0.65, 0, 0.35, 1)",
+                    transform: hover
+                        ? `translateX(${textWidth + GAP}px)`
+                        : "translateX(0) rotate(0deg)",
+                }}
+            >
+                <ChevronRight size={16} />
+            </span>
+            <span
+                ref={textRef}
+                className="whitespace-nowrap"
+                style={{
+                    transition: "transform 0.5s cubic-bezier(0.65, 0, 0.35, 1)",
+                    transform: hover ? `translateX(-${BADGE + GAP}px)` : "translateX(0)",
+                }}
+            >
+                {text}
+            </span>
+        </>
+    );
+
+    const sharedStyle = {
+        width: width || undefined,
+        padding: iconOnly
+            ? undefined
+            : hover
+                ? "6px 6px 6px 20px"
+                : "6px 20px 6px 6px",
+        transition:
+            "padding 0.5s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.3s",
+    };
+    const sharedClassName = `inline-flex items-center ${
+        iconOnly ? "h-11 w-11 justify-center rounded-full" : "gap-3 rounded-full"
+    } ${variant.base} ${className}`;
+    const handleMouseLeave = () => {
+        if (!navigationPending.current) setHover(false);
+    };
+
+    if (as === "button") {
+        return (
+            <button
+                aria-label={ariaLabel}
+                onClick={handleClick}
+                onMouseEnter={() => setHover(true)}
+                onMouseLeave={handleMouseLeave}
+                style={sharedStyle}
+                type={type}
+                disabled={disabled}
+                className={`${sharedClassName} disabled:cursor-not-allowed disabled:opacity-60`}
+            >
+                {buttonContent}
+            </button>
+        );
+    }
+
     return (
         <a
-            href={href}
             aria-label={ariaLabel}
             onClick={handleClick}
-            style={{width: width || undefined,
-                padding: iconOnly
-                ? undefined
-                : hover 
-                    ? "6px 6px 6px 20px"
-                    : "6px 20px 6px 6px",
-                transition: "padding 0.5s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.3s"
-            }}
             onMouseEnter={() => setHover(true)}
-            onMouseLeave={() => {
-                if (!navigationPending.current) setHover(false);
-            }}
-
-            className={`inline-flex items-center
-                 ${iconOnly
-                    ? "justify-center w-11 h-11 rounded-full"
-                    : "gap-3 rounded-full"}
-                    ${variant.base} ${className}`}
+            onMouseLeave={handleMouseLeave}
+            style={sharedStyle}
+            className={sharedClassName}
+            href={href}
         >
-            {iconOnly ? (
-                <ChevronRight size={18} className={color === "light" ? "text-[#13231B]" : "text-white"} />
-            ) : (
-                <>
-                    <span
-                        className={`inline-flex items-center justify-center w-9 h-9 rounded-full shrink-0 ${variant.badge}`}
-                        style={{
-                            transition: "transform 0.5s cubic-bezier(0.65, 0, 0.35, 1)",
-                            transform: hover
-                                ? `translateX(${textWidth + GAP}px) `
-                                : "translateX(0) rotate(0deg)",
-                        }}>
-                        <ChevronRight size={16} />
-                    </span>
-
-                    <span
-                        ref={textRef}
-                        className="whitespace-nowrap"
-                        style={{
-                            transition: "transform 0.5s cubic-bezier(0.65, 0, 0.35, 1)",
-                            transform: hover
-                                ? `translateX(-${BADGE + GAP}px)`
-                                : "translateX(0)",
-                        }}>
-                        {text}
-                    </span>
-                </>
-            )}
+            {buttonContent}
         </a>
     );
 }

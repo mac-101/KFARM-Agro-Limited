@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import Home from "./pages/Home";
 import LearnFisheryPage from "./pages/Course";
 import Navbar from "./components/Navbar";
@@ -13,6 +13,7 @@ import { MessageCircle, Phone, X } from "lucide-react";
 import "./App.css";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 
+const AdminPage = lazy(() => import("./pages/Admin"));
 const assistantSeenKey = "kfarm-assistant-seen";
 const PAGE_METADATA = {
   "/": {
@@ -50,6 +51,14 @@ const PAGE_METADATA = {
   "/track-order/recover": {
     title: "Find Your Tracking Code | KFARM Agro",
     description: "Learn how to find a missing KFARM Agro order tracking code.",
+  },
+  "/admin": {
+    title: "Admin Sign In | KFARM Agro",
+    description: "Secure administrator access to KFARM Agro order management.",
+  },
+  "/admin/orders": {
+    title: "Order Management | KFARM Agro",
+    description: "Review, filter, and manage KFARM Agro customer orders.",
   },
 };
 
@@ -116,6 +125,7 @@ function AppContent() {
   const location = useLocation();
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [selectedFish, setSelectedFish] = useState("Catfish");
+  const isAdminRoute = location.pathname.startsWith("/admin");
 
   useEffect(() => {
     if (location.pathname !== "/" || sessionStorage.getItem(assistantSeenKey)) return undefined;
@@ -153,7 +163,7 @@ function AppContent() {
       >
         Skip to main content
       </a>
-      <Navbar />
+      {!isAdminRoute && <Navbar />}
       <PageMetadata />
       <main id="main-content">
         <Routes>
@@ -165,10 +175,24 @@ function AppContent() {
           <Route path="track-order" element={<TrackOrderPage />} />
           <Route path="track-order/recover" element={<TrackOrderRecoveryPage />} />
           <Route path="track-order/:code" element={<TrackOrderPage />} />
+          <Route
+            path="admin/*"
+            element={
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[100svh] items-center justify-center bg-[#F1E7B4] text-sm font-medium text-[#1B4332]">
+                    Loading admin access…
+                  </div>
+                }
+              >
+                <AdminPage />
+              </Suspense>
+            }
+          />
           <Route path="contact" element={<ContactPage />} />
         </Routes>
       </main>
-      <Footer />
+      {!isAdminRoute && <Footer />}
 
       {assistantOpen && (
         <div className="fixed bottom-4 right-4 z-[90] w-[calc(100%-2rem)] max-w-md">
@@ -261,7 +285,7 @@ function AppContent() {
         </div>
       )}
 
-      {!assistantOpen && (
+      {!assistantOpen && !isAdminRoute && (
         <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-3">
           <a
             href="tel:+2349115380670"

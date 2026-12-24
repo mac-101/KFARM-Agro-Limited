@@ -2,7 +2,12 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 
-const backendEnvironmentKeys = ['DATABASE_URL', 'PAYSTACK_SECRET_KEY']
+const backendEnvironmentKeys = [
+  'DATABASE_URL',
+  'PAYSTACK_SECRET_KEY',
+  'NEON_AUTH_JWKS_URL',
+  'ADMIN_EMAILS',
+]
 const maxApiBodyBytes = 1024 * 1024
 
 function readRequestBody(request) {
@@ -54,17 +59,34 @@ function localApiPlugin() {
     name: 'kf-local-api',
     apply: 'serve',
     async configureServer(server) {
-      const [initialize, verify, track, location] = await Promise.all([
+      const [
+        initialize,
+        verify,
+        track,
+        location,
+        adminEligibility,
+        adminSession,
+        adminOrders,
+        adminOrderStatus,
+      ] = await Promise.all([
         import('./api/payments/initialize.js'),
         import('./api/payments/verify.js'),
         import('./api/orders/track.js'),
         import('./api/orders/location.js'),
+        import('./api/admin/eligibility.js'),
+        import('./api/admin/session.js'),
+        import('./api/admin/orders.js'),
+        import('./api/admin/orders/status.js'),
       ])
       const handlers = new Map([
         ['/api/payments/initialize', initialize.default],
         ['/api/payments/verify', verify.default],
         ['/api/orders/track', track.default],
         ['/api/orders/location', location.default],
+        ['/api/admin/eligibility', adminEligibility.default],
+        ['/api/admin/session', adminSession.default],
+        ['/api/admin/orders', adminOrders.default],
+        ['/api/admin/orders/status', adminOrderStatus.default],
       ])
 
       server.middlewares.use(async (request, response, next) => {
