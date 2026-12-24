@@ -56,7 +56,7 @@ export default function OrdersTable({ orders, onOpenOrder, loading }) {
         <>
             <div className={`hidden overflow-x-auto md:block ${loading ? "opacity-60" : ""}`}>
                 <table className="w-full min-w-[940px] border-collapse text-left text-sm">
-                    <thead className="bg-[#F7F8F5] text-[11px] uppercase tracking-[0.12em] text-[#5C6760]">
+                    <thead className="bg-[#FAFAF7] text-[11px] uppercase tracking-[0.12em] text-[#5C6760]">
                         <tr>
                             <th scope="col" className="px-5 py-4 font-semibold">
                                 Order
@@ -85,7 +85,7 @@ export default function OrdersTable({ orders, onOpenOrder, loading }) {
                         {orders.map((order) => (
                             <tr
                                 key={order.id}
-                                className="align-middle transition-colors hover:bg-[#F9FAF7]"
+                                className="align-middle transition-colors hover:bg-[#FAFAF7]"
                             >
                                 <td className="px-5 py-4">
                                     <button
@@ -95,7 +95,7 @@ export default function OrdersTable({ orders, onOpenOrder, loading }) {
                                     >
                                         {order.trackingCode || `Order #${order.id}`}
                                     </button>
-                                    <p className="mt-1 whitespace-nowrap text-xs text-[#69766F]">
+                                    <p className="mt-1 whitespace-nowrap text-xs text-[#5C6760]">
                                         {formatOrderDate(order.createdAt)}
                                     </p>
                                 </td>
@@ -103,23 +103,23 @@ export default function OrdersTable({ orders, onOpenOrder, loading }) {
                                     <p className="truncate font-semibold text-[#13231B]">
                                         {order.customerName || "Customer"}
                                     </p>
-                                    <p className="mt-1 truncate text-xs text-[#69766F]">
+                                    <p className="mt-1 truncate text-xs text-[#5C6760]">
                                         {order.customerEmail || order.phone || "Contact unavailable"}
                                     </p>
                                 </td>
                                 <td className="max-w-56 px-5 py-4">
-                                    <p className="line-clamp-2 text-[#34483F]">
+                                    <p className="line-clamp-2 text-[#31463F]">
                                         {itemSummary(order)}
                                     </p>
                                 </td>
                                 <td className="px-5 py-4">
-                                    <p className="font-medium text-[#34483F]">
+                                    <p className="font-medium text-[#31463F]">
                                         {order.fulfillmentMethod === "pickup"
                                             ? "Farm pickup"
                                             : "Delivery"}
                                     </p>
                                     {order.deliveryRegion && (
-                                        <p className="mt-1 text-xs text-[#69766F]">
+                                        <p className="mt-1 text-xs text-[#5C6760]">
                                             {order.deliveryRegion}
                                         </p>
                                     )}
@@ -153,7 +153,7 @@ export default function OrdersTable({ orders, onOpenOrder, loading }) {
                                 >
                                     {order.trackingCode || `Order #${order.id}`}
                                 </button>
-                                <p className="mt-1 text-xs text-[#69766F]">
+                                <p className="mt-1 text-xs text-[#5C6760]">
                                     {formatOrderDate(order.createdAt)}
                                 </p>
                             </div>
@@ -161,13 +161,13 @@ export default function OrdersTable({ orders, onOpenOrder, loading }) {
                         </div>
                         <div className="grid grid-cols-2 gap-3 text-xs">
                             <div className="min-w-0">
-                                <p className="text-[#69766F]">Customer</p>
+                                <p className="text-[#5C6760]">Customer</p>
                                 <p className="mt-1 truncate font-semibold text-[#13231B]">
                                     {order.customerName || order.customerEmail || "Customer"}
                                 </p>
                             </div>
                             <div className="min-w-0">
-                                <p className="text-[#69766F]">Order total</p>
+                                <p className="text-[#5C6760]">Order total</p>
                                 <p className="mt-1 font-semibold tabular-nums text-[#13231B]">
                                     {order.totalNgn == null
                                         ? "Price pending"
@@ -176,7 +176,7 @@ export default function OrdersTable({ orders, onOpenOrder, loading }) {
                             </div>
                         </div>
                         <div className="flex items-center justify-between gap-3">
-                            <p className="min-w-0 truncate text-xs text-[#69766F]">
+                            <p className="min-w-0 truncate text-xs text-[#5C6760]">
                                 {itemSummary(order)}
                             </p>
                             <OrderOpenButton

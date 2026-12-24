@@ -58,7 +58,7 @@ export default function OrderStatusFilters({
                         }`}
                     >
                         <span className="min-w-0">
-                            <span className="block text-sm font-semibold text-[#34483F]">
+                            <span className="block text-sm font-semibold text-[#13231B]">
                                 {label}
                             </span>
                             <span className="mt-1 block text-xs text-[#5C6760]">
@@ -72,7 +72,7 @@ export default function OrderStatusFilters({
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
                                 selected
                                     ? "bg-[#1B4332] text-[#A6D83B]"
-                                    : "bg-[#F6F2E9] text-[#1B4332]"
+                                    : "bg-[#FAFAF7] text-[#1B4332]"
                             }`}
                         >
                             <Icon size={19} aria-hidden="true" />

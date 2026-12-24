@@ -180,7 +180,7 @@ function AppContent() {
             element={
               <Suspense
                 fallback={
-                  <div className="flex min-h-[100svh] items-center justify-center bg-[#F1E7B4] text-sm font-medium text-[#1B4332]">
+                  <div className="flex min-h-[100svh] items-center justify-center bg-[#FAFAF7] text-sm font-medium text-[#13231B]">
                     Loading admin access…
                   </div>
                 }

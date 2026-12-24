@@ -12,6 +12,7 @@ import Logo from "../../assets/logo.png";
 
 const NAV_ITEMS = [
     { label: "Orders", to: "/admin/orders", icon: ClipboardList },
+    { label: "Products", to: "/admin/products", icon: ClipboardList },
 ];
 
 function SidebarContent({ expanded, onToggle, onNavigate }) {
@@ -49,7 +50,7 @@ function SidebarContent({ expanded, onToggle, onNavigate }) {
                     onClick={onToggle}
                     aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
                     aria-expanded={expanded}
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-[#1B4332] transition-colors hover:bg-[#F6F2E9] ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-[#1B4332] transition-colors hover:bg-[#FAFAF7] ${
                         expanded ? "" : "absolute top-5 z-10 bg-white shadow-sm"
                     }`}
                 >
@@ -73,8 +74,8 @@ function SidebarContent({ expanded, onToggle, onNavigate }) {
                         className={({ isActive }) =>
                             `flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors ${
                                 isActive
-                                    ? "bg-[#1B4332] text-white"
-                                    : "text-[#34483F] hover:bg-[#F6F2E9]"
+                                    ? "bg-[#A6D83B] text-[#1B4332]"
+                                    : "text-[#31463F] hover:bg-[#FAFAF7]"
                             } ${expanded ? "" : "justify-center"}`
                         }
                     >
@@ -88,7 +89,7 @@ function SidebarContent({ expanded, onToggle, onNavigate }) {
             <a
                 href="/"
                 title={expanded ? undefined : "View storefront"}
-                className={`m-2 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#34483F] transition-colors hover:bg-[#F6F2E9] ${
+                className={`m-2 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#31463F] transition-colors hover:bg-[#FAFAF7] ${
                     expanded ? "" : "justify-center"
                 }`}
             >
@@ -168,7 +169,7 @@ export default function AdminShell({
     };
 
     return (
-        <div className="min-h-screen bg-[#F6F2E9] text-[#13231B]">
+        <div className="min-h-screen bg-[#FAFAF7] text-[#13231B]">
             <div className="mx-auto flex min-h-screen max-w-[1920px] gap-3 p-3 sm:gap-5 sm:p-5">
                 <aside
                     className={`relative hidden shrink-0 flex-col rounded-[35px] self-start overflow-visible border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.07)] transition-[width] duration-300 ease-out md:sticky md:top-5 md:flex md:h-[calc(100svh-2.5rem)] ${
@@ -199,16 +200,14 @@ export default function AdminShell({
                             }
                             aria-expanded={mobileSidebarOpen}
                             aria-controls="mobile-admin-sidebar"
-                            className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full border border-[#1B4332]/10 bg-white text-[#1B4332] shadow-[0_8px_32px_rgba(19,35,27,0.06)] transition-colors hover:bg-[#F6F2E9] md:hidden"
+                            className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full border border-[#1B4332]/10 bg-white text-[#1B4332] shadow-[0_8px_32px_rgba(19,35,27,0.06)] transition-colors hover:bg-[#FAFAF7] md:hidden"
                         >
                             <Menu size={22} aria-hidden="true" />
                         </button>
                         <header className="flex min-h-[60px] min-w-0 flex-1 items-center justify-between gap-3 rounded-full border border-[#1B4332]/10 bg-white px-4 shadow-[0_8px_32px_rgba(19,35,27,0.06)] sm:px-6">
                             <div className="flex min-w-0 items-center gap-3">
                                 <div className="flex min-w-0 items-end">
-                                    <p className="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-[#5C6760] sm:block">
-                                        KFARM administration
-                                    </p>
+
                                     <h1 className="truncate text-lg font-bold text-[#13231B] sm:mt-0.5 sm:text-xl">
                                         {pageTitle}
                                     </h1>

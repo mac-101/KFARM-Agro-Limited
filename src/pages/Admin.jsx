@@ -197,13 +197,13 @@ function AdminPage() {
     }
 
     return (
-        <div className="relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#F1E7B4] px-5 py-8 text-[#13231B] sm:px-8">
+        <div className="relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#FAFAF7] px-5 py-8 text-[#13231B] sm:px-8">
             <div
                 aria-hidden="true"
                 className="absolute inset-x-0 bottom-0 -z-10 h-[34%] rounded-t-[48%] bg-[#A6D83B]"
             />
             <div className="mx-auto w-full max-w-xl">
-                <div className="mx-auto mb-8 flex w-fit items-center gap-3 rounded-full border-2 border-[#13231B] bg-white px-6 py-3 shadow-[0_4px_0_#13231B]">
+                <div className="mx-auto mb-8 flex w-fit items-center gap-3 rounded-full border-2 border-[#13231B]/10 bg-white px-6 py-3 shadow-[0_4px_16px_rgba(19,35,27,0.08)]">
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1B4332] text-[#A6D83B]">
                         <Fish size={21} aria-hidden="true" />
                     </span>
@@ -212,9 +212,9 @@ function AdminPage() {
                     </span>
                 </div>
 
-                <section className="overflow-hidden rounded-[2rem] border-[3px] border-[#13231B] bg-white shadow-[0_8px_0_#13231B]">
-                    <div className="border-b-[3px] border-[#13231B] px-6 py-8 text-center sm:px-10 sm:py-10">
-                        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#A6D83B]/30 text-[#1B4332]">
+                <section className="overflow-hidden rounded-[2rem] border-[3px] border-[#13231B]/10 bg-white shadow-[0_12px_40px_rgba(19,35,27,0.1)]">
+                    <div className="border-b-[3px] border-[#13231B]/10 px-6 py-8 text-center sm:px-10 sm:py-10">
+                        {/* <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#A6D83B]/30 text-[#1B4332]">
                             <ShieldCheck size={28} aria-hidden="true" />
                         </span>
                         <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-[#5C6760]">
@@ -222,7 +222,7 @@ function AdminPage() {
                         </p>
                         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
                             Admin access
-                        </h1>
+                        </h1> */}
                         <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[#5C6760]">
                             Use an approved email to sign in or create your admin account.
                         </p>
@@ -257,7 +257,7 @@ function AdminPage() {
                                             setEmail(event.target.value)
                                         }
                                         placeholder="admin@example.com"
-                                        className="min-h-12 w-full rounded-xl border-2 border-[#13231B]/20 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1B4332] focus:ring-4 focus:ring-[#A6D83B]/30"
+                                        className="min-h-12 w-full rounded-xl border-2 border-[#13231B]/15 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1B4332] focus:ring-4 focus:ring-[#A6D83B]/30"
                                     />
                                 </label>
 
@@ -277,7 +277,7 @@ function AdminPage() {
                                 <button
                                     type="submit"
                                     disabled={isCheckingEmail}
-                                    className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-5 py-3 font-bold text-white transition-colors hover:bg-[#13231B] disabled:cursor-wait disabled:opacity-70"
+                                    className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#A6D83B] px-5 py-3 font-bold text-[#13231B] transition-colors hover:brightness-95 disabled:cursor-wait disabled:opacity-70"
                                 >
                                     {isCheckingEmail ? (
                                         <>
@@ -340,7 +340,7 @@ function AdminPage() {
                                             aria-pressed={authMode === option.id}
                                             className={`min-h-11 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                                                 authMode === option.id
-                                                    ? "bg-white text-[#13231B] shadow-sm"
+                                                    ? "bg-[#A6D83B]/50 text-[#13231B] shadow-sm"
                                                     : "text-[#5C6760] hover:text-[#13231B]"
                                             }`}
                                         >
@@ -367,7 +367,7 @@ function AdminPage() {
                                                 onChange={(event) =>
                                                     setName(event.target.value)
                                                 }
-                                                className="min-h-12 w-full rounded-xl border-2 border-[#13231B]/20 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1B4332] focus:ring-4 focus:ring-[#A6D83B]/30"
+                                                className="min-h-12 w-full rounded-xl border-2 border-[#13231B]/15 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1B4332] focus:ring-4 focus:ring-[#A6D83B]/30"
                                             />
                                         </label>
                                     )}
@@ -393,7 +393,7 @@ function AdminPage() {
                                             onChange={(event) =>
                                                 setPassword(event.target.value)
                                             }
-                                            className="min-h-12 w-full rounded-xl border-2 border-[#13231B]/20 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1B4332] focus:ring-4 focus:ring-[#A6D83B]/30"
+                                            className="min-h-12 w-full rounded-xl border-2 border-[#13231B]/15 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1B4332] focus:ring-4 focus:ring-[#A6D83B]/30"
                                         />
                                         {authMode === "sign-up" && (
                                             <span className="mt-2 block text-xs text-[#5C6760]">
@@ -418,7 +418,7 @@ function AdminPage() {
                                     <button
                                         type="submit"
                                         disabled={isSubmitting}
-                                        className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-5 py-3 font-bold text-white transition-colors hover:bg-[#13231B] disabled:cursor-wait disabled:opacity-70"
+                                        className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#13231B] px-5 py-3 font-bold text-white transition-colors hover:bg-[#1B4332] disabled:cursor-wait disabled:opacity-70"
                                     >
                                         {isSubmitting ? (
                                             <>

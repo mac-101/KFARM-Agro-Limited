@@ -1,11 +1,11 @@
 const STATUS_DETAILS = {
     pending: {
         label: "Received",
-        className: "bg-[#A6D83B]/20 text-[#1B4332]",
+        className: "bg-[#A6D83B]/25 text-[#13231B]",
     },
     confirmed: {
         label: "Confirmed",
-        className: "bg-[#1B4332]/10 text-[#1B4332]",
+        className: "bg-[#1B4332] text-white",
     },
     out_for_delivery: {
         label: "Out for delivery",

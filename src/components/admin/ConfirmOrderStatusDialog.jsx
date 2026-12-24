@@ -26,7 +26,7 @@ export default function ConfirmOrderStatusDialog({
                 >
                     Confirm status update
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#526158]">
+                <p className="mt-2 text-sm leading-relaxed text-[#5C6760]">
                     Update{" "}
                     <span className="font-semibold text-[#13231B]">
                         {order.trackingCode || `Order #${order.id}`}
@@ -56,7 +56,7 @@ export default function ConfirmOrderStatusDialog({
                         type="button"
                         onClick={onCancel}
                         disabled={saving}
-                        className="min-h-11 rounded-full border border-[#1B4332]/20 px-5 text-sm font-semibold text-[#34483F] transition-colors hover:bg-[#F6F2E9] disabled:opacity-50"
+                        className="min-h-11 rounded-full border border-[#1B4332]/20 px-5 text-sm font-semibold text-[#31463F] transition-colors hover:bg-[#FAFAF7] disabled:opacity-50"
                     >
                         Cancel
                     </button>

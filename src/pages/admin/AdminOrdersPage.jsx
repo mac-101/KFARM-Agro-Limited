@@ -39,7 +39,7 @@ export default function AdminOrdersPage({
         totalPages: 1,
     });
     const [statusCounts, setStatusCounts] = useState(INITIAL_STATUS_COUNTS);
-    const [statusFilter, setStatusFilter] = useState("all");
+    const [statusFilter, setStatusFilter] = useState("pending");
     const [fulfillmentFilter, setFulfillmentFilter] = useState("all");
     const [searchInput, setSearchInput] = useState("");
     const [search, setSearch] = useState("");
@@ -161,9 +161,7 @@ export default function AdminOrdersPage({
             <div className="space-y-6">
                 <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#617067]">
-                            Order management
-                        </p>
+
                         <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#13231B] sm:text-3xl">
                             Incoming and active orders
                         </h2>
@@ -190,14 +188,14 @@ export default function AdminOrdersPage({
                 <section className="overflow-hidden rounded-[22px] border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.055)]">
                     <div className="flex flex-col gap-5 border-b border-[#1B4332]/10 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-7">
                         <div className="flex items-center gap-3">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F2E9] text-[#1B4332]">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FAFAF7] text-[#1B4332]">
                                 <ClipboardList size={19} aria-hidden="true" />
                             </span>
                             <div>
                                 <h3 className="text-lg font-bold text-[#13231B]">
                                     Order queue
                                 </h3>
-                                <p className="mt-0.5 text-xs text-[#69766F]">
+                                <p className="mt-0.5 text-xs text-[#5C6760]">
                                     {pagination.total}{" "}
                                     {pagination.total === 1 ? "order" : "orders"} in this view
                                 </p>
@@ -210,7 +208,7 @@ export default function AdminOrdersPage({
                                 <Search
                                     size={17}
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69766F]"
+                                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C6760]"
                                 />
                                 <input
                                     type="search"
@@ -232,7 +230,7 @@ export default function AdminOrdersPage({
                                         setFulfillmentFilter(event.target.value);
                                         setPage(1);
                                     }}
-                                    className="min-h-11 w-full rounded-xl border border-[#1B4332]/15 bg-white px-3 text-sm font-medium text-[#34483F] outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#A6D83B]/35"
+                                    className="min-h-11 w-full rounded-xl border border-[#1B4332]/15 bg-white px-3 text-sm font-medium text-[#31463F] outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#A6D83B]/35"
                                 >
                                     <option value="all">All fulfillment</option>
                                     <option value="delivery">Delivery</option>
@@ -282,7 +280,7 @@ export default function AdminOrdersPage({
                                     ? "No matching orders"
                                     : "No orders to display"}
                             </h4>
-                            <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-[#69766F]">
+                            <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-[#5C6760]">
                                 {search || statusFilter !== "all" || fulfillmentFilter !== "all"
                                     ? "Try changing the filters or search terms."
                                     : "New orders will appear here when they are received."}
@@ -297,7 +295,7 @@ export default function AdminOrdersPage({
                     )}
 
                     <footer className="flex flex-col gap-3 border-t border-[#1B4332]/10 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                        <p className="text-xs text-[#69766F]">
+                        <p className="text-xs text-[#5C6760]">
                             Showing {startItem}–{endItem} of {pagination.total}
                         </p>
                         <div className="flex items-center gap-2">
@@ -308,12 +306,12 @@ export default function AdminOrdersPage({
                                     setPage((current) => Math.max(1, current - 1));
                                 }}
                                 disabled={page <= 1 || isLoading}
-                                className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-[#1B4332]/15 px-3 text-sm font-semibold text-[#34483F] transition-colors hover:bg-[#F6F2E9] disabled:cursor-not-allowed disabled:opacity-40"
+                                className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-[#1B4332]/15 px-3 text-sm font-semibold text-[#31463F] transition-colors hover:bg-[#FAFAF7] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <ChevronLeft size={16} aria-hidden="true" />
                                 Previous
                             </button>
-                            <span className="min-w-16 text-center text-xs tabular-nums text-[#69766F]">
+                            <span className="min-w-16 text-center text-xs tabular-nums text-[#5C6760]">
                                 {page} / {pagination.totalPages}
                             </span>
                             <button
@@ -325,7 +323,7 @@ export default function AdminOrdersPage({
                                     );
                                 }}
                                 disabled={page >= pagination.totalPages || isLoading}
-                                className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-[#1B4332]/15 px-3 text-sm font-semibold text-[#34483F] transition-colors hover:bg-[#F6F2E9] disabled:cursor-not-allowed disabled:opacity-40"
+                                className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-[#1B4332]/15 px-3 text-sm font-semibold text-[#31463F] transition-colors hover:bg-[#FAFAF7] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 Next
                                 <ChevronRight size={16} aria-hidden="true" />

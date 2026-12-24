@@ -23,7 +23,7 @@ export default async function handler(req, res) {
     }
     if (!isAdminEmailAllowed(email)) {
         return res.status(403).json({
-            error: "This email is not authorized for the KFARM admin area.",
+            error: "This email is not authorized for the KFARM admin area. <a href=\"mailto:admin@kfarm.com\">Contact</a> the site administrator for assistance.",
         });
     }
 
