@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import deliveryIllustration from "../assets/3707854.jpg";
+import ScrollReveal from "../components/ScrollReveal";
 import { ALL_PRODUCTS, formatNaira } from "../data/fishProducts";
 
 const TRACKING_PATTERN = /^KF-[A-F0-9]{10}$/;
@@ -187,7 +188,7 @@ function TrackOrderPage() {
                         className="absolute inset-0 h-full w-full object-cover object-center"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-[#13231B]/80 via-[#13231B]/50 to-[#13231B]/20" />
-                    <div className="relative mx-auto w-full max-w-6xl px-6 md:px-10">
+                    <ScrollReveal className="relative mx-auto w-full max-w-6xl px-6 md:px-10">
                         <p className=" text-white/85 text-sm font-semibold tracking-[0.15em] uppercase mb-4">
                             Track your order
                         </p>
@@ -195,17 +196,18 @@ function TrackOrderPage() {
                             Follow your order from our farm to your doorstep.
                         </h1>
 
-                    </div>
+                    </ScrollReveal>
                 </section>
 
                 <section className="bg-[#FAFAF7] px-6 py-12 md:px-10 md:py-16">
                     <div className="mx-auto max-w-3xl">
-                        <div className="mb-6">
+                        <ScrollReveal className="mb-6">
                             <h2 className="mt-2 text-2xl font-bold text-[#13231B] md:text-3xl">
                                 Enter your tracking code
                             </h2>
-                        </div>
-                        <form
+                        </ScrollReveal>
+                        <ScrollReveal
+                            as="form"
                             onSubmit={handleSubmit}
                             className="rounded-2xl border border-[#13231B]/8 bg-white p-4 sm:p-5"
                         >
@@ -251,8 +253,11 @@ function TrackOrderPage() {
                                     {inputError}
                                 </p>
                             )}
-                        </form>
-                        <p className="mt-5 flex items-center gap-2 text-sm text-[#5C6760]">
+                        </ScrollReveal>
+                        <ScrollReveal
+                            delay={100}
+                            className="mt-5 flex items-center gap-2 text-sm text-[#5C6760]"
+                        >
                             <Mail size={15} className="text-[#1B4332]" aria-hidden="true" />
                             Forgot your code?{" "}
                             <Link
@@ -261,7 +266,7 @@ function TrackOrderPage() {
                             >
                                 Find it by email
                             </Link>
-                        </p>
+                        </ScrollReveal>
                     </div>
                 </section>
             </>
@@ -292,7 +297,11 @@ function TrackOrderPage() {
                         aria-live="polite"
                         className="flex min-h-[46vh] w-full items-center justify-center py-10"
                     >
-                        <div className="w-full max-w-lg rounded-2xl border border-[#13231B]/8 bg-white px-6 py-10 text-center shadow-sm sm:px-10">
+                        <ScrollReveal
+                            className="w-full max-w-lg rounded-2xl border border-[#13231B]/8 bg-white px-6 py-10 text-center shadow-sm sm:px-10"
+                            role="status"
+                            aria-live="polite"
+                        >
                             <div
                                 aria-hidden="true"
                                 className="relative mx-auto mb-6 h-16 w-full max-w-xs"
@@ -315,12 +324,12 @@ function TrackOrderPage() {
                                 </span>
                                 …
                             </p>
-                        </div>
+                        </ScrollReveal>
                     </div>
                 )}
 
                 {error && !isLoading && (
-                    <div className="rounded-2xl border border-[#13231B]/8 bg-white px-6 py-10">
+                    <ScrollReveal className="rounded-2xl border border-[#13231B]/8 bg-white px-6 py-10">
                         <h1 className="text-2xl font-bold text-[#13231B]">
                             We couldn’t find that order
                         </h1>
@@ -334,7 +343,7 @@ function TrackOrderPage() {
                             <ArrowLeft size={16} aria-hidden="true" />
                             Check the code and try again
                         </Link>
-                    </div>
+                    </ScrollReveal>
                 )}
             </div>
 
@@ -348,7 +357,7 @@ function TrackOrderPage() {
                             className="absolute inset-0 h-full w-full object-cover object-center"
                         />
                         <div className="absolute inset-0 bg-gradient-to-r from-[#13231B]/90 via-[#13231B]/65 to-[#13231B]/35" />
-                        <div className="relative mx-auto w-full max-w-6xl px-6 py-12 md:px-10 md:py-16">
+                        <ScrollReveal className="relative mx-auto w-full max-w-6xl px-6 py-12 md:px-10 md:py-16">
                             <Link
                                 to="/track-order"
                                 className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-white/85 transition-colors hover:text-white"
@@ -397,8 +406,10 @@ function TrackOrderPage() {
                                             const reached = currentStage >= index;
                                             const isCurrent = currentStage === index;
                                             return (
-                                                <li
+                                                <ScrollReveal
+                                                    as="li"
                                                     key={stage.status}
+                                                    delay={index * 65}
                                                     aria-current={isCurrent ? "step" : undefined}
                                                     className="flex flex-col items-center text-center"
                                                 >
@@ -422,7 +433,7 @@ function TrackOrderPage() {
                                                             You are here
                                                         </span>
                                                     )}
-                                                </li>
+                                                </ScrollReveal>
                                             );
                                         })}
                                     </ol>
@@ -434,13 +445,15 @@ function TrackOrderPage() {
                                     This order was cancelled. Contact KFARM if you need help.
                                 </p>
                             )}
-                        </div>
+                        </ScrollReveal>
                     </header>
 
                     <div className="mx-auto mt-8 max-w-[1232px] px-6 md:px-10">
                         <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-3">
                             <div className="min-w-0 space-y-6 lg:col-span-2">
-                                <section
+                                <ScrollReveal
+                                    as="section"
+                                    delay={30}
                                     aria-labelledby="delivery-heading"
                                     className="rounded-2xl border border-[#13231B]/8 bg-white p-5 sm:p-6"
                                 >
@@ -545,9 +558,12 @@ function TrackOrderPage() {
                                             </form>
                                         )}
                                     </details>
-                                </section>
+                                </ScrollReveal>
 
-                                <div className="rounded-2xl border border-[#13231B]/8 bg-[#F1F0EA] px-5 py-5">
+                                <ScrollReveal
+                                    delay={100}
+                                    className="rounded-2xl border border-[#13231B]/8 bg-[#F1F0EA] px-5 py-5"
+                                >
                                     <p className="font-semibold text-[#13231B]">
                                         Need to change something?
                                     </p>
@@ -562,11 +578,13 @@ function TrackOrderPage() {
                                     >
                                         Contact KFARM
                                     </a>
-                                </div>
+                                </ScrollReveal>
                             </div>
 
                             <aside className="min-w-0 space-y-6 lg:col-span-1">
-                                <section
+                                <ScrollReveal
+                                    as="section"
+                                    delay={70}
                                     aria-labelledby="tracked-items-heading"
                                     className="min-w-0 rounded-2xl border border-[#13231B]/8 bg-white p-5 sm:p-6"
                                 >
@@ -580,8 +598,10 @@ function TrackOrderPage() {
                                                     entry.id === `${item.form}-${item.fishType}`
                                             );
                                             return (
-                                                <li
+                                                <ScrollReveal
+                                                    as="li"
                                                     key={`${item.fishType}-${item.form}-${index}`}
+                                                    delay={index * 45}
                                                     className="flex w-48 shrink-0 items-center gap-3 rounded-xl border border-[#13231B]/8 bg-white p-3"
                                                 >
                                                     {product ? (
@@ -598,7 +618,7 @@ function TrackOrderPage() {
                                                     <span className="line-clamp-2 text-sm font-semibold capitalize text-[#13231B]">
                                                         {product?.name ?? `${item.form} ${item.fishType}`}
                                                     </span>
-                                                </li>
+                                                </ScrollReveal>
                                             );
                                         })}
                                     </ul>
@@ -622,8 +642,10 @@ function TrackOrderPage() {
                                                     entry.id === `${item.form}-${item.fishType}`
                                             );
                                             return (
-                                                <li
+                                                <ScrollReveal
+                                                    as="li"
                                                     key={`${item.fishType}-${item.form}-${index}`}
+                                                    delay={index * 45}
                                                     className="flex items-center justify-between gap-4 border-b border-[#13231B]/10 py-3"
                                                 >
                                                     <div className="min-w-0">
@@ -641,13 +663,15 @@ function TrackOrderPage() {
                                                             ? "Price pending"
                                                             : formatNaira(item.estimatedTotal)}
                                                     </p>
-                                                </li>
+                                                </ScrollReveal>
                                             );
                                         })}
                                     </ul>
 
-                                </section>
-                                <section
+                                </ScrollReveal>
+                                <ScrollReveal
+                                    as="section"
+                                    delay={140}
                                     aria-labelledby="payment-heading"
                                     className="rounded-2xl border border-[#13231B]/8 bg-white p-5 sm:p-6"
                                 >
@@ -686,7 +710,7 @@ function TrackOrderPage() {
                                             </dd>
                                         </div>
                                     </dl>
-                                </section>
+                                </ScrollReveal>
                             </aside>
                         </div>
                     </div>

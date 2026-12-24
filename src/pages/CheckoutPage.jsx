@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import Button from "../components/button";
+import ScrollReveal from "../components/ScrollReveal";
 import {
     ALL_PRODUCTS,
     formatNaira,
@@ -311,8 +312,9 @@ function CheckoutPage() {
 
             return (
                 <section className="flex min-h-[60vh] items-center justify-center bg-[#FAFAF7] px-6 py-16">
-                    <div
+                    <ScrollReveal
                         className="w-full max-w-md rounded-3xl border border-[#13231B]/10 bg-white px-6 py-12 text-center shadow-[0_8px_30px_rgba(19,35,27,0.06)]"
+                        delay={40}
                         role="status"
                         aria-live="polite"
                         aria-atomic="true"
@@ -344,7 +346,7 @@ function CheckoutPage() {
                                 ? "Your tracking details are ready."
                                 : "Just a moment while we prepare your tracking details."}
                         </p>
-                    </div>
+                    </ScrollReveal>
                 </section>
             );
         }
@@ -353,7 +355,10 @@ function CheckoutPage() {
             <section className="checkout-details-reveal min-h-[60vh] bg-[#FAFAF7] py-16 md:py-24">
                 <div className="mx-auto max-w-3xl px-6 md:px-10">
                     <div className="overflow-hidden rounded-3xl border border-[#13231B]/10 bg-white shadow-[0_12px_40px_rgba(19,35,27,0.1)]">
-                        <header className="relative overflow-hidden bg-[#1B4332] px-6 py-9 text-white md:px-10 md:py-11">
+                        <ScrollReveal
+                            as="header"
+                            className="relative overflow-hidden bg-[#1B4332] px-6 py-9 text-white md:px-10 md:py-11"
+                        >
                             <div
                                 aria-hidden="true"
                                 className="absolute -right-12 -top-20 h-64 w-64 rounded-full border-[32px] border-white/5"
@@ -370,10 +375,13 @@ function CheckoutPage() {
                                     Your payment was successful and your order has been saved. Keep your tracking code to check its progress.
                                 </p>
                             </div>
-                        </header>
+                        </ScrollReveal>
 
                         <div className="p-5 md:p-10">
-                            <div className="rounded-2xl border border-[#A6D83B]/50 bg-[#A6D83B]/10 p-5 md:p-6">
+                            <ScrollReveal
+                                className="rounded-2xl border border-[#A6D83B]/50 bg-[#A6D83B]/10 p-5 md:p-6"
+                                delay={80}
+                            >
                                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#1B4332]">
                                     Your tracking code
                                 </p>
@@ -402,36 +410,41 @@ function CheckoutPage() {
                                         {copyStatus}
                                     </p>
                                 )}
-                            </div>
+                            </ScrollReveal>
 
-                            <div className="mt-6 rounded-2xl border border-[#13231B]/10 p-5 md:p-6">
+                            <ScrollReveal
+                                className="mt-6 rounded-2xl border border-[#13231B]/10 p-5 md:p-6"
+                                delay={140}
+                            >
                                 <h2 className="font-semibold text-[#13231B]">Order summary</h2>
                                 <ul className="mt-4 space-y-3">
-                                {(confirmation.items ?? []).map((item, index) => {
-                                    const itemTotal =
-                                        item.estimatedTotal ??
-                                        (item.unitPriceNgn == null
-                                            ? null
-                                            : Number(item.unitPriceNgn) *
+                                    {(confirmation.items ?? []).map((item, index) => {
+                                        const itemTotal =
+                                            item.estimatedTotal ??
+                                            (item.unitPriceNgn == null
+                                                ? null
+                                                : Number(item.unitPriceNgn) *
                                                 Number(item.quantity));
-                                    return (
-                                        <li
-                                            key={`${item.productId ?? item.fishType}-${item.form}-${index}`}
-                                            className="flex justify-between gap-3 text-sm"
-                                        >
-                                            <span className="text-[#5C6760]">
-                                                {item.productName ??
-                                                    `${item.form} ${item.fishType}`}{" "}
-                                                · {item.quantity} {item.unit ?? "kg"}
-                                            </span>
-                                            <span className="shrink-0 font-medium text-[#13231B]">
-                                                {itemTotal == null
-                                                    ? "Price pending"
-                                                    : formatNaira(itemTotal)}
-                                            </span>
-                                        </li>
-                                    );
-                                })}
+                                        return (
+                                            <ScrollReveal
+                                                as="li"
+                                                key={`${item.productId ?? item.fishType}-${item.form}-${index}`}
+                                                delay={Math.min(index * 45, 225)}
+                                                className="flex justify-between gap-3 text-sm"
+                                            >
+                                                <span className="text-[#5C6760]">
+                                                    {item.productName ??
+                                                        `${item.form} ${item.fishType}`}{" "}
+                                                    · {item.quantity} {item.unit ?? "kg"}
+                                                </span>
+                                                <span className="shrink-0 font-medium text-[#13231B]">
+                                                    {itemTotal == null
+                                                        ? "Price pending"
+                                                        : formatNaira(itemTotal)}
+                                                </span>
+                                            </ScrollReveal>
+                                        );
+                                    })}
                                 </ul>
                                 <div className="mt-5 space-y-3 border-t border-[#13231B]/10 pt-4 text-sm">
                                     <p className="flex justify-between gap-3">
@@ -453,13 +466,16 @@ function CheckoutPage() {
                                         </span>
                                     </p>
                                 </div>
-                            </div>
+                            </ScrollReveal>
                             {confirmationWarning && (
                                 <p role="alert" className="mt-4 text-sm text-amber-800">
                                     {confirmationWarning}
                                 </p>
                             )}
-                            <div className="mt-7 flex flex-wrap items-center gap-3">
+                            <ScrollReveal
+                                className="mt-7 flex flex-wrap items-center gap-3"
+                                delay={220}
+                            >
                                 <Button
                                     text="Track this order"
                                     color="light"
@@ -476,7 +492,7 @@ function CheckoutPage() {
                                 >
                                     View cart
                                 </a>
-                            </div>
+                            </ScrollReveal>
                         </div>
                     </div>
                 </div>
@@ -487,7 +503,7 @@ function CheckoutPage() {
     if (requestedPaymentReference) {
         return (
             <section className="min-h-[60vh] bg-[#FAFAF7] py-16 md:py-24">
-                <div className="mx-auto max-w-3xl rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-10">
+                <ScrollReveal className="mx-auto max-w-3xl rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-10">
                     {confirmationLoading ? (
                         <p role="status" className="text-[#5C6760]">
                             Confirming your payment and saving your order…
@@ -517,7 +533,7 @@ function CheckoutPage() {
                             </button>
                         </>
                     )}
-                </div>
+                </ScrollReveal>
             </section>
         );
     }
@@ -525,7 +541,7 @@ function CheckoutPage() {
     if (requestedTracking) {
         return (
             <section className="min-h-[60vh] bg-[#FAFAF7] py-16 md:py-24">
-                <div className="mx-auto max-w-3xl rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-10">
+                <ScrollReveal className="mx-auto max-w-3xl rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-10">
                     {confirmationLoading ? (
                         <p role="status" className="text-[#5C6760]">
                             Loading order status…
@@ -538,7 +554,7 @@ function CheckoutPage() {
                     <a href="/varieties-wholesale" className="mt-5 inline-flex font-semibold text-[#1B4332]">
                         Continue shopping
                     </a>
-                </div>
+                </ScrollReveal>
             </section>
         );
     }
@@ -546,14 +562,14 @@ function CheckoutPage() {
     if (cartError || cart.length === 0) {
         return (
             <section className="min-h-[60vh] bg-[#FAFAF7] py-16 md:py-24">
-                <div className="mx-auto max-w-3xl px-6 md:px-10">
+                <ScrollReveal className="mx-auto max-w-3xl px-6 md:px-10">
                     <p role={cartError ? "alert" : "status"} className="rounded-2xl bg-white p-6 text-[#5C6760]">
                         {cartError || "Your cart is empty. Add fish before checking out."}
                     </p>
                     <a href="/cart" className="mt-5 inline-flex font-semibold text-[#1B4332]">
                         Return to cart
                     </a>
-                </div>
+                </ScrollReveal>
             </section>
         );
     }
@@ -569,7 +585,7 @@ function CheckoutPage() {
                     Back to cart
                 </a>
 
-                <div className="mt-8">
+                <ScrollReveal className="mt-8">
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5C6760]">
                         No account needed
                     </p>
@@ -579,20 +595,19 @@ function CheckoutPage() {
                     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5C6760]">
                         Add your contact details and choose farm pickup or delivery. Paystack requires an email address; test payments use the displayed fish and delivery estimates.
                     </p>
-                </div>
+                </ScrollReveal>
 
-                {formError && (
-                    <p role="alert" className="mt-6 text-sm text-red-700">
-                        {formError}
-                    </p>
-                )}
 
                 <form
                     onSubmit={handleSubmit}
                     className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]"
                 >
                     <div className="space-y-6">
-                        <section className="rounded-3xl border border-[#13231B]/10 bg-white p-5 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-7">
+                        <ScrollReveal
+                            as="section"
+                            delay={40}
+                            className="rounded-3xl border border-[#13231B]/10 bg-white p-5 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-7"
+                        >
                             <h2 className="text-lg font-bold text-[#13231B]">
                                 Your contact details
                             </h2>
@@ -636,18 +651,21 @@ function CheckoutPage() {
                                     />
                                 </label>
                             </div>
-                        </section>
+                        </ScrollReveal>
 
-                        <section className="rounded-3xl border border-[#13231B]/10 bg-white p-5 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-7">
+                        <ScrollReveal
+                            as="section"
+                            delay={100}
+                            className="rounded-3xl border border-[#13231B]/10 bg-white p-5 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:p-7"
+                        >
                             <h2 className="text-lg font-bold text-[#13231B]">
                                 How would you like to receive your order?
                             </h2>
                             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                                <label className={`cursor-pointer rounded-2xl border p-4 transition-colors ${
-                                    fulfillment === "pickup"
+                                <label className={`cursor-pointer rounded-2xl border p-4 transition-colors ${fulfillment === "pickup"
                                         ? "border-[#1B4332] bg-[#A6D83B]/15"
                                         : "border-[#13231B]/10 hover:border-[#13231B]/30"
-                                }`}>
+                                    }`}>
                                     <input
                                         className="sr-only"
                                         type="radio"
@@ -665,11 +683,10 @@ function CheckoutPage() {
                                         Free · Market Square, Ezendioma, Asa Ukwa West, Abia State
                                     </span>
                                 </label>
-                                <label className={`cursor-pointer rounded-2xl border p-4 transition-colors ${
-                                    fulfillment === "delivery"
+                                <label className={`cursor-pointer rounded-2xl border p-4 transition-colors ${fulfillment === "delivery"
                                         ? "border-[#1B4332] bg-[#A6D83B]/15"
                                         : "border-[#13231B]/10 hover:border-[#13231B]/30"
-                                }`}>
+                                    }`}>
                                     <input
                                         className="sr-only"
                                         type="radio"
@@ -759,10 +776,14 @@ function CheckoutPage() {
                                     className="mt-2 w-full resize-y rounded-xl border border-[#13231B]/15 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4332]"
                                 />
                             </label>
-                        </section>
+                        </ScrollReveal>
                     </div>
 
-                    <aside className="rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)]">
+                    <ScrollReveal
+                        as="aside"
+                        delay={140}
+                        className="rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)]"
+                    >
                         <h2 className="text-lg font-bold text-[#13231B]">Order summary</h2>
                         <ul className="mt-4 space-y-3 border-b border-[#13231B]/10 pb-4">
                             {cart.map((item) => {
@@ -856,10 +877,12 @@ function CheckoutPage() {
                                         ? "Confirming payment…"
                                         : "Pay with Paystack (test)"}
                         </button>
-                        <p className="mt-3 text-center text-xs text-[#5C6760]">
-                            Payment is verified on the server before the order is stored.
-                        </p>
-                    </aside>
+                        {formError && (
+                            <p role="alert" className="mt-6 text-sm text-red-700">
+                                {formError}
+                            </p>
+                        )}
+                    </ScrollReveal>
                 </form>
             </div>
         </section>

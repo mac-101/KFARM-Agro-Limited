@@ -1,4 +1,5 @@
 import { ChevronRight, Eye } from "lucide-react";
+import ScrollReveal from "../ScrollReveal";
 import OrderStatusBadge from "./OrderStatusBadge";
 
 function formatOrderDate(value) {
@@ -82,9 +83,11 @@ export default function OrdersTable({ orders, onOpenOrder, loading }) {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-[#1B4332]/8">
-                        {orders.map((order) => (
-                            <tr
+                        {orders.map((order, index) => (
+                            <ScrollReveal
+                                as="tr"
                                 key={order.id}
+                                delay={Math.min(index * 35, 280)}
                                 className="align-middle transition-colors hover:bg-[#FAFAF7]"
                             >
                                 <td className="px-5 py-4">
@@ -135,15 +138,20 @@ export default function OrdersTable({ orders, onOpenOrder, loading }) {
                                 <td className="px-5 py-4 text-right">
                                     <OrderOpenButton order={order} onOpen={onOpenOrder} />
                                 </td>
-                            </tr>
+                            </ScrollReveal>
                         ))}
                     </tbody>
                 </table>
             </div>
 
             <div className={`divide-y divide-[#1B4332]/10 md:hidden ${loading ? "opacity-60" : ""}`}>
-                {orders.map((order) => (
-                    <article key={order.id} className="space-y-3 px-4 py-4">
+                {orders.map((order, index) => (
+                    <ScrollReveal
+                        as="article"
+                        key={order.id}
+                        delay={Math.min(index * 45, 270)}
+                        className="space-y-3 px-4 py-4"
+                    >
                         <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
                                 <button
@@ -185,7 +193,7 @@ export default function OrdersTable({ orders, onOpenOrder, loading }) {
                                 compact
                             />
                         </div>
-                    </article>
+                    </ScrollReveal>
                 ))}
             </div>
         </>

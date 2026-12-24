@@ -4,6 +4,7 @@ import {
     ClipboardList,
     PackageCheck,
 } from "lucide-react";
+import ScrollReveal from "../ScrollReveal";
 
 const FILTERS = [
     {
@@ -43,11 +44,13 @@ export default function OrderStatusFilters({
 }) {
     return (
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            {FILTERS.map(({ status, label, countKey, icon: Icon, description }) => {
+            {FILTERS.map(({ status, label, countKey, icon: Icon, description }, index) => {
                 const selected = selectedStatus === status;
                 return (
-                    <button
+                    <ScrollReveal
+                        as="button"
                         key={status}
+                        delay={index * 65}
                         type="button"
                         aria-pressed={selected}
                         onClick={() => onChange(status)}
@@ -77,7 +80,7 @@ export default function OrderStatusFilters({
                         >
                             <Icon size={19} aria-hidden="true" />
                         </span>
-                    </button>
+                    </ScrollReveal>
                 );
             })}
         </div>

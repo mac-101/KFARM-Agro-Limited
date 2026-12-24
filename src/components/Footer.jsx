@@ -1,8 +1,13 @@
 import { MapPin } from "lucide-react";
+import ScrollReveal from "./ScrollReveal";
 
 function Footer() {
     return (
-        <footer id="contact" className="bg-[#FEFCFF] py-14 border-t border-[#1B4332]/10">
+        <ScrollReveal
+            as="footer"
+            id="contact"
+            className="bg-[#FEFCFF] py-14 border-t border-[#1B4332]/10"
+        >
             <div className="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row justify-between gap-8">
                 <div>
                     <span
@@ -43,7 +48,7 @@ function Footer() {
             <p className="text-center text-[#31463F]/50 text-xs mt-12">
                 © {new Date().getFullYear()} KFARM  Agro Limited. All rights reserved.
             </p>
-        </footer>
+        </ScrollReveal>
     );
 }
 

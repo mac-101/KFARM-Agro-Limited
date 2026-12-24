@@ -6,6 +6,7 @@ import {
     getEstimatedPrice,
 } from "../data/fishProducts";
 import Button from "../components/button";
+import ScrollReveal from "../components/ScrollReveal";
 import { getSavedCart, saveCart as persistCart } from "../utils/fishCart";
 
 function CartPage() {
@@ -64,7 +65,7 @@ function CartPage() {
                     Continue shopping
                 </a>
 
-                <div className="mt-8 flex items-end justify-between gap-4">
+                <ScrollReveal className="mt-8 flex items-end justify-between gap-4">
                     <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5C6760]">
                             KFARM Agro
@@ -74,7 +75,7 @@ function CartPage() {
                         </h1>
                     </div>
                     <ShoppingCart className="mb-1 text-[#1B4332]" size={28} />
-                </div>
+                </ScrollReveal>
 
                 {cartError && (
                     <p role="alert" className="mt-5 text-sm text-red-700">
@@ -88,7 +89,7 @@ function CartPage() {
                 )}
 
                 {cart.length === 0 ? (
-                    <div className="mt-8 rounded-3xl border border-[#13231B]/10 bg-white px-6 py-12 text-center shadow-[0_8px_30px_rgba(19,35,27,0.06)]">
+                    <ScrollReveal className="mt-8 rounded-3xl border border-[#13231B]/10 bg-white px-6 py-12 text-center shadow-[0_8px_30px_rgba(19,35,27,0.06)]">
                         <h2 className="text-xl font-bold text-[#13231B]">
                             Your cart is empty
                         </h2>
@@ -101,19 +102,21 @@ function CartPage() {
                         >
                             Browse fish
                         </a>
-                    </div>
+                    </ScrollReveal>
                 ) : (
                     <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
                         <ul className="divide-y divide-[#13231B]/10 rounded-3xl border border-[#13231B]/10 bg-white px-5 shadow-[0_8px_30px_rgba(19,35,27,0.06)] md:px-7">
-                            {cart.map((item) => {
+                            {cart.map((item, index) => {
                                 const product = ALL_PRODUCTS.find(
                                     (entry) => entry.id === item.productId
                                 );
                                 if (!product) return null;
 
                                 return (
-                                    <li
+                                    <ScrollReveal
+                                        as="li"
                                         key={item.productId}
+                                        delay={Math.min(index * 55, 275)}
                                         className="flex flex-wrap items-center gap-4 py-5 first:pt-6 last:pb-6"
                                     >
                                         <img
@@ -157,12 +160,16 @@ function CartPage() {
                                                 <Trash2 size={16} />
                                             </button>
                                         </div>
-                                    </li>
+                                    </ScrollReveal>
                                 );
                             })}
                         </ul>
 
-                        <aside className="rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)]">
+                        <ScrollReveal
+                            as="aside"
+                            delay={100}
+                            className="rounded-3xl border border-[#13231B]/10 bg-white p-6 shadow-[0_8px_30px_rgba(19,35,27,0.06)]"
+                        >
                             <h2 className="text-lg font-bold text-[#13231B]">Order summary</h2>
                             <div className="mt-5 flex items-center justify-between gap-4 border-t border-[#13231B]/10 pt-5">
                                 <span className="text-sm text-[#5C6760]">Estimated total</span>
@@ -179,7 +186,7 @@ function CartPage() {
                                 href="/checkout"
                                 className="mt-6 w-full "
                             />
-                        </aside>
+                        </ScrollReveal>
                     </div>
                 )}
             </div>

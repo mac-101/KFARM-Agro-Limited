@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, Mail, Search } from "lucide-react";
 import { Link } from "react-router-dom";
+import ScrollReveal from "../components/ScrollReveal";
 import deliveryIllustration from "../assets/track-order-delivery.jpg";
 
 function TrackOrderRecoveryPage() {
@@ -22,7 +23,7 @@ function TrackOrderRecoveryPage() {
                     className="absolute inset-0 h-full w-full object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#13231B]/80 via-[#13231B]/50 to-[#13231B]/20" />
-                <div className="relative mx-auto w-full max-w-6xl px-6 md:px-10">
+                <ScrollReveal className="relative mx-auto w-full max-w-6xl px-6 md:px-10">
                     <p className=" text-white/85 text-sm font-semibold tracking-[0.15em] uppercase mb-4">
                         Order tracking
                     </p>
@@ -32,12 +33,12 @@ function TrackOrderRecoveryPage() {
                     <p className=" text-white/80 text-base md:text-lg mt-5 max-w-md leading-relaxed">
                         Search using the email address you gave us at checkout.
                     </p>
-                </div>
+                </ScrollReveal>
             </section>
 
             <section className="min-h-[40vh] bg-[#FAFAF7] px-6 py-12 md:px-10 md:py-16">
                 <div className="mx-auto max-w-3xl">
-                    <div className="mb-6">
+                    <ScrollReveal className="mb-6">
                         <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#5C6760]">
                             Order recovery
                         </p>
@@ -47,9 +48,10 @@ function TrackOrderRecoveryPage() {
                         <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#5C6760]">
                             Enter the email used when placing your order.
                         </p>
-                    </div>
+                    </ScrollReveal>
 
-                    <form
+                    <ScrollReveal
+                        as="form"
                         onSubmit={handleSubmit}
                         className="rounded-2xl border border-[#13231B]/8 bg-white p-4 sm:p-5"
                     >
@@ -89,9 +91,12 @@ function TrackOrderRecoveryPage() {
                                 Email lookup isn’t connected yet, so no orders were searched. To recover a code now, contact KFARM and share the email used at checkout.
                             </p>
                         )}
-                    </form>
+                    </ScrollReveal>
 
-                    <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+                    <ScrollReveal
+                        delay={100}
+                        className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm"
+                    >
                         <Link
                             to="/track-order"
                             className="inline-flex items-center gap-2 font-semibold text-[#1B4332] hover:underline"
@@ -106,7 +111,7 @@ function TrackOrderRecoveryPage() {
                             <Mail size={16} aria-hidden="true" />
                             Contact KFARM
                         </Link>
-                    </div>
+                    </ScrollReveal>
                 </div>
             </section>
         </>

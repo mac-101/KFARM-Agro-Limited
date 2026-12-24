@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Mail, MapPin, Phone, X } from "lucide-react";
 import Button from "../button";
+import ScrollReveal from "../ScrollReveal";
 import AdminDialog from "./AdminDialog";
 import OrderStatusBadge from "./OrderStatusBadge";
 import { ORDER_STATUS_OPTIONS } from "./orderStatus";
@@ -22,14 +23,18 @@ function formatNaira(amount) {
     }).format(amount);
 }
 
-function DetailSection({ title, children }) {
+function DetailSection({ title, children, delay = 0 }) {
     return (
-        <section className="border-t border-[#1B4332]/10 pt-5">
+        <ScrollReveal
+            as="section"
+            delay={delay}
+            className="border-t border-[#1B4332]/10 pt-5"
+        >
             <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5C6760]">
                 {title}
             </h3>
             <div className="mt-3">{children}</div>
-        </section>
+        </ScrollReveal>
     );
 }
 
@@ -79,7 +84,7 @@ export default function OrderDetailsDialog({
                     </span>
                 </div>
 
-                <DetailSection title="Customer">
+                <DetailSection title="Customer" delay={30}>
                     <p className="font-semibold text-[#13231B]">
                         {order.customerName || "Customer"}
                     </p>
@@ -105,7 +110,7 @@ export default function OrderDetailsDialog({
                     </div>
                 </DetailSection>
 
-                <DetailSection title="Delivery information">
+                <DetailSection title="Delivery information" delay={80}>
                     <p className="font-semibold text-[#13231B]">
                         {order.fulfillmentMethod === "pickup"
                             ? "Farm pickup"
@@ -128,7 +133,7 @@ export default function OrderDetailsDialog({
                     )}
                 </DetailSection>
 
-                <DetailSection title={`Items (${order.items.length})`}>
+                <DetailSection title={`Items (${order.items.length})`} delay={130}>
                     <ul className="divide-y divide-[#1B4332]/10">
                         {order.items.map((item, index) => (
                             <li
@@ -163,7 +168,7 @@ export default function OrderDetailsDialog({
                     )}
                 </DetailSection>
 
-                <DetailSection title="Payment summary">
+                <DetailSection title="Payment summary" delay={180}>
                     <dl className="space-y-2 text-sm">
                         <div className="flex justify-between gap-4">
                             <dt className="text-[#5C6760]">Items subtotal</dt>

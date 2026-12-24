@@ -4,16 +4,15 @@ import {
     ChevronRight,
     ClipboardList,
     LoaderCircle,
-    MessageCircle,
     Search,
 } from "lucide-react";
 import Button from "../../components/button";
+import ScrollReveal from "../../components/ScrollReveal";
 import AdminShell from "../../components/admin/AdminShell";
 import ConfirmOrderStatusDialog from "../../components/admin/ConfirmOrderStatusDialog";
 import OrderDetailsDialog from "../../components/admin/OrderDetailsDialog";
 import OrderStatusFilters from "../../components/admin/OrderStatusFilters";
 import OrdersTable from "../../components/admin/OrdersTable";
-import { buildAdminSupportUrl } from "../../components/admin/adminSupport";
 import {
     getAdminOrders,
     updateAdminOrderStatus,
@@ -160,7 +159,10 @@ export default function AdminOrdersPage({
             signOutError={signOutError}
         >
             <div className="space-y-6">
-                <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <ScrollReveal
+                    as="section"
+                    className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+                >
                     <div>
 
                         <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#13231B] sm:text-3xl">
@@ -178,15 +180,21 @@ export default function AdminOrdersPage({
                         onClick={handleRefresh}
                         className="min-h-12 self-start sm:self-auto"
                     />
-                </section>
+                </ScrollReveal>
 
-                <OrderStatusFilters
-                    selectedStatus={statusFilter}
-                    statusCounts={statusCounts}
-                    onChange={handleStatusFilterChange}
-                />
+                <ScrollReveal delay={70}>
+                    <OrderStatusFilters
+                        selectedStatus={statusFilter}
+                        statusCounts={statusCounts}
+                        onChange={handleStatusFilterChange}
+                    />
+                </ScrollReveal>
 
-                <section className="overflow-hidden rounded-[22px] border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.055)]">
+                <ScrollReveal
+                    as="section"
+                    delay={130}
+                    className="overflow-hidden rounded-[22px] border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.055)]"
+                >
                     <div className="flex flex-col gap-5 border-b border-[#1B4332]/10 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-7">
                         <div className="flex items-center gap-3">
                             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FAFAF7] text-[#1B4332]">
@@ -331,7 +339,7 @@ export default function AdminOrdersPage({
                             </button>
                         </div>
                     </footer>
-                </section>
+                </ScrollReveal>
 
                 
             </div>

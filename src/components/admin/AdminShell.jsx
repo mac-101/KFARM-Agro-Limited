@@ -9,6 +9,7 @@ import {
     PanelLeftOpen,
 } from "lucide-react";
 import Button from "../button";
+import ScrollReveal from "../ScrollReveal";
 import Logo from "../../assets/logo.png";
 import { buildAdminSupportUrl } from "../../components/admin/adminSupport";
 
@@ -120,7 +121,7 @@ function MobileSidebar({ expanded, onToggle, onNavigate }) {
         <aside
             id="mobile-admin-sidebar"
             aria-label="Admin navigation"
-            className={`fixed inset-y-3 left-3 z-[70] flex h-[calc(100dvh-1.5rem)] flex-col overflow-visible rounded-[35px] border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.16)] transition-[width] duration-300 sm:inset-y-5 sm:left-5 sm:h-[calc(100dvh-2.5rem)] md:hidden ${expanded ? "w-64" : "w-[60px]"
+            className={`admin-sidebar-enter fixed inset-y-3 left-3 z-[70] flex h-[calc(100dvh-1.5rem)] flex-col overflow-visible rounded-[35px] border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.16)] transition-[width] duration-300 sm:inset-y-5 sm:left-5 sm:h-[calc(100dvh-2.5rem)] md:hidden ${expanded ? "w-64" : "w-[60px]"
                 }`}
         >
             <SidebarContent
@@ -190,7 +191,7 @@ export default function AdminShell({
             />
             <div className="mx-auto flex min-h-screen max-w-[1920px] gap-3 p-3 sm:gap-5 sm:p-5">
                 <aside
-                    className={`relative hidden shrink-0 flex-col rounded-[35px] self-start overflow-visible border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.07)] transition-[width] duration-300 ease-out md:sticky md:top-5 md:flex md:h-[calc(100svh-2.5rem)] ${sidebarExpanded ? "w-64 " : "w-[60px]"
+                    className={`admin-sidebar-enter relative hidden shrink-0 flex-col rounded-[35px] self-start overflow-visible border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.07)] transition-[width] duration-300 ease-out md:sticky md:top-5 md:flex md:h-[calc(100svh-2.5rem)] ${sidebarExpanded ? "w-64 " : "w-[60px]"
                         }`}
                 >
                     <SidebarContent
@@ -221,7 +222,10 @@ export default function AdminShell({
                         >
                             <Menu size={22} aria-hidden="true" />
                         </button>
-                        <header className="flex min-h-[60px] min-w-0 flex-1 items-center justify-between gap-3 rounded-full border border-[#1B4332]/10 bg-white px-4 shadow-[0_8px_32px_rgba(19,35,27,0.06)] sm:px-6">
+                        <ScrollReveal
+                            as="header"
+                            className="flex min-h-[60px] min-w-0 flex-1 items-center justify-between gap-3 rounded-full border border-[#1B4332]/10 bg-white px-4 shadow-[0_8px_32px_rgba(19,35,27,0.06)] sm:px-6"
+                        >
                             <div className="flex min-w-0 items-center gap-3">
                                 <div className="flex min-w-0 items-end">
 
@@ -248,7 +252,7 @@ export default function AdminShell({
                                     className="min-h-10 text-xs font-semibold sm:text-sm"
                                 />
                             </div>
-                        </header>
+                        </ScrollReveal>
                         {mobileSidebarOpen && (
                             <MobileSidebar
                                 expanded={mobileSidebarExpanded}
@@ -268,12 +272,18 @@ export default function AdminShell({
                             {signOutError}
                         </p>
                     )}
-                    <main className="min-w-0 flex-1">{children}</main>
+                    <ScrollReveal as="main" className="min-w-0 flex-1">
+                        {children}
+                    </ScrollReveal>
 
-                    <footer className="mt-8 flex flex-col gap-2 border-t border-[#1B4332]/10 py-5 text-xs text-[#5C6760] sm:flex-row sm:items-center sm:justify-between">
+                    <ScrollReveal
+                        as="footer"
+                        delay={90}
+                        className="mt-8 flex flex-col gap-2 border-t border-[#1B4332]/10 py-5 text-xs text-[#5C6760] sm:flex-row sm:items-center sm:justify-between"
+                    >
                         <span>© {new Date().getFullYear()} KFARM Agro Limited</span>
                         <span>Secure order management</span>
-                    </footer>
+                    </ScrollReveal>
                 </div>
             </div>
         </div>

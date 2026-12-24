@@ -64,7 +64,7 @@ export default function AdminDialog({
 
     return (
         <div
-            className={`fixed inset-0 z-[90] flex bg-[#13231B]/45 p-3 backdrop-blur-[2px] ${
+            className={`admin-dialog-backdrop fixed inset-0 z-[90] flex bg-[#13231B]/45 p-3 backdrop-blur-[2px] ${
                 isDrawer
                     ? "items-end justify-center sm:items-center md:items-stretch md:justify-end md:p-0"
                     : "items-center justify-center"
@@ -82,7 +82,7 @@ export default function AdminDialog({
                 aria-modal="true"
                 aria-labelledby={labelledBy}
                 tabIndex={-1}
-                className={`relative z-10 flex min-h-0 w-full flex-col overflow-hidden bg-white text-[#13231B] shadow-[0_24px_80px_rgba(19,35,27,0.25)] outline-none ${
+                className={`admin-dialog-panel ${isDrawer ? "admin-dialog-panel-drawer" : ""} relative z-10 flex min-h-0 w-full flex-col overflow-hidden bg-white text-[#13231B] shadow-[0_24px_80px_rgba(19,35,27,0.25)] outline-none ${
                     isDrawer
                         ? "max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-w-xl md:h-full md:max-h-none md:max-w-[min(620px,calc(100vw-5rem))] md:rounded-none md:rounded-l-3xl"
                         : "max-h-[calc(100dvh-1.5rem)] max-w-xl rounded-2xl"

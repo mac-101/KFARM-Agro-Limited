@@ -14,6 +14,7 @@ import {
     verifyAdminSession,
 } from "../auth/neonAuth";
 import { buildAdminSupportUrl } from "../components/admin/adminSupport";
+import ScrollReveal from "../components/ScrollReveal";
 import AdminOrdersPage from "./admin/AdminOrdersPage";
 
 function getAdminSupportUrl(email) {
@@ -212,16 +213,20 @@ function AdminPage() {
                 className="absolute inset-x-0 bottom-0 -z-10 h-[34%] rounded-t-[48%] bg-[#A6D83B]"
             />
             <div className="mx-auto w-full max-w-xl">
-                <div className="mx-auto mb-8 flex w-fit items-center gap-3 rounded-full border-2 border-[#13231B]/10 bg-white px-6 py-3 shadow-[0_4px_16px_rgba(19,35,27,0.08)]">
+                <ScrollReveal className="mx-auto mb-8 flex w-fit items-center gap-3 rounded-full border-2 border-[#13231B]/10 bg-white px-6 py-3 shadow-[0_4px_16px_rgba(19,35,27,0.08)]">
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1B4332] text-[#A6D83B]">
                         <Fish size={21} aria-hidden="true" />
                     </span>
                     <span className="text-sm font-bold tracking-wide sm:text-base">
                         KFARM <span className="font-medium">ADMIN</span>
                     </span>
-                </div>
+                </ScrollReveal>
 
-                <section className="overflow-hidden rounded-[2rem] border-[3px] border-[#13231B]/10 bg-white shadow-[0_12px_40px_rgba(19,35,27,0.1)]">
+                <ScrollReveal
+                    as="section"
+                    delay={100}
+                    className="overflow-hidden rounded-[2rem] border-[3px] border-[#13231B]/10 bg-white shadow-[0_12px_40px_rgba(19,35,27,0.1)]"
+                >
                     <div className="border-b-[3px] border-[#13231B]/10 px-6 py-8 text-center sm:px-10 sm:py-10">
                         {/* <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#A6D83B]/30 text-[#1B4332]">
                             <ShieldCheck size={28} aria-hidden="true" />
@@ -492,7 +497,7 @@ function AdminPage() {
                             </div>
                         )}
                     </div>
-                </section>
+                </ScrollReveal>
             </div>
         </div>
     );
