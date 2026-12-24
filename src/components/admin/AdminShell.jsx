@@ -4,11 +4,14 @@ import {
     ArrowUpRight,
     ClipboardList,
     Menu,
+    MessageCircle,
     PanelLeftClose,
     PanelLeftOpen,
 } from "lucide-react";
 import Button from "../button";
 import Logo from "../../assets/logo.png";
+import { buildAdminSupportUrl } from "../../components/admin/adminSupport";
+
 
 const NAV_ITEMS = [
     { label: "Orders", to: "/admin/orders", icon: ClipboardList },
@@ -50,9 +53,8 @@ function SidebarContent({ expanded, onToggle, onNavigate }) {
                     onClick={onToggle}
                     aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
                     aria-expanded={expanded}
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-[#1B4332] transition-colors hover:bg-[#FAFAF7] ${
-                        expanded ? "" : "absolute top-5 z-10 bg-white shadow-sm"
-                    }`}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-[#1B4332] transition-colors hover:bg-[#FAFAF7] ${expanded ? "" : "absolute top-5 z-10 bg-white shadow-sm"
+                        }`}
                 >
                     {expanded ? (
                         <PanelLeftClose size={18} aria-hidden="true" />
@@ -72,10 +74,9 @@ function SidebarContent({ expanded, onToggle, onNavigate }) {
                         onClick={onNavigate}
                         title={expanded ? undefined : label}
                         className={({ isActive }) =>
-                            `flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors ${
-                                isActive
-                                    ? "bg-[#A6D83B] text-[#1B4332]"
-                                    : "text-[#31463F] hover:bg-[#FAFAF7]"
+                            `flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors ${isActive
+                                ? "bg-[#A6D83B] text-[#1B4332]"
+                                : "text-[#31463F] hover:bg-[#FAFAF7]"
                             } ${expanded ? "" : "justify-center"}`
                         }
                     >
@@ -86,16 +87,30 @@ function SidebarContent({ expanded, onToggle, onNavigate }) {
             </nav>
 
             <div className="mx-3 border-t border-[#1B4332]/10" />
-            <a
-                href="/"
-                title={expanded ? undefined : "View storefront"}
-                className={`m-2 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#31463F] transition-colors hover:bg-[#FAFAF7] ${
-                    expanded ? "" : "justify-center"
-                }`}
-            >
-                <ArrowUpRight size={18} aria-hidden="true" />
-                {expanded && <span>View storefront</span>}
-            </a>
+            <div>
+
+                <a
+                    href={buildAdminSupportUrl(
+                        "Hi, I need help with the KFARM admin dashboard."
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`m-2 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#31463F] transition-colors hover:bg-[#FAFAF7] ${expanded ? "" : "justify-center"
+                        }`}                >
+                    <MessageCircle size={18} aria-hidden="true" />
+                    {expanded && <span>Contact developer</span>}
+                </a>
+
+                <a
+                    href="/"
+                    title={expanded ? undefined : "View storefront"}
+                    className={`m-2 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#31463F] transition-colors hover:bg-[#FAFAF7] ${expanded ? "" : "justify-center"
+                        }`}
+                >
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                    {expanded && <span>View storefront</span>}
+                </a>
+            </div>
         </>
     );
 }
@@ -105,9 +120,8 @@ function MobileSidebar({ expanded, onToggle, onNavigate }) {
         <aside
             id="mobile-admin-sidebar"
             aria-label="Admin navigation"
-            className={`fixed inset-y-3 left-3 z-[70] flex h-[calc(100dvh-1.5rem)] flex-col overflow-visible rounded-[35px] border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.16)] transition-[width] duration-300 sm:inset-y-5 sm:left-5 sm:h-[calc(100dvh-2.5rem)] md:hidden ${
-                expanded ? "w-64" : "w-[60px]"
-            }`}
+            className={`fixed inset-y-3 left-3 z-[70] flex h-[calc(100dvh-1.5rem)] flex-col overflow-visible rounded-[35px] border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.16)] transition-[width] duration-300 sm:inset-y-5 sm:left-5 sm:h-[calc(100dvh-2.5rem)] md:hidden ${expanded ? "w-64" : "w-[60px]"
+                }`}
         >
             <SidebarContent
                 expanded={expanded}
@@ -169,12 +183,15 @@ export default function AdminShell({
     };
 
     return (
-        <div className="min-h-screen bg-[#FAFAF7] text-[#13231B]">
+        <div className="relative isolate min-h-screen bg-[#FAFAF7] text-[#13231B]">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[34vh] rounded-t-[48%] bg-[#A6D83B]"
+            />
             <div className="mx-auto flex min-h-screen max-w-[1920px] gap-3 p-3 sm:gap-5 sm:p-5">
                 <aside
-                    className={`relative hidden shrink-0 flex-col rounded-[35px] self-start overflow-visible border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.07)] transition-[width] duration-300 ease-out md:sticky md:top-5 md:flex md:h-[calc(100svh-2.5rem)] ${
-                        sidebarExpanded ? "w-64 " : "w-[60px]"
-                    }`}
+                    className={`relative hidden shrink-0 flex-col rounded-[35px] self-start overflow-visible border border-[#1B4332]/10 bg-white shadow-[0_8px_32px_rgba(19,35,27,0.07)] transition-[width] duration-300 ease-out md:sticky md:top-5 md:flex md:h-[calc(100svh-2.5rem)] ${sidebarExpanded ? "w-64 " : "w-[60px]"
+                        }`}
                 >
                     <SidebarContent
                         expanded={sidebarExpanded}

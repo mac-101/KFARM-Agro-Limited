@@ -4,6 +4,7 @@ import {
     ChevronRight,
     ClipboardList,
     LoaderCircle,
+    MessageCircle,
     Search,
 } from "lucide-react";
 import Button from "../../components/button";
@@ -12,11 +13,11 @@ import ConfirmOrderStatusDialog from "../../components/admin/ConfirmOrderStatusD
 import OrderDetailsDialog from "../../components/admin/OrderDetailsDialog";
 import OrderStatusFilters from "../../components/admin/OrderStatusFilters";
 import OrdersTable from "../../components/admin/OrdersTable";
+import { buildAdminSupportUrl } from "../../components/admin/adminSupport";
 import {
     getAdminOrders,
     updateAdminOrderStatus,
 } from "../../auth/neonAuth";
-import deliveryIllustration from "../../assets/3707854.jpg";
 
 const INITIAL_STATUS_COUNTS = {
     all: 0,
@@ -332,28 +333,7 @@ export default function AdminOrdersPage({
                     </footer>
                 </section>
 
-                <section className="relative isolate flex min-h-48 items-center overflow-hidden rounded-[22px] bg-[#1B4332] px-6 py-6 text-white sm:px-8 sm:py-8">
-                    <div
-                        aria-hidden="true"
-                        className="absolute -right-16 -top-28 -z-10 h-72 w-72 rounded-full bg-[#A6D83B]/90"
-                    />
-                    <div className="relative z-10 max-w-lg py-3">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D8EEA9]">
-                            KFARM order care
-                        </p>
-                        <h3 className="mt-2 text-xl font-bold sm:text-2xl">
-                            Every order, handled with care.
-                        </h3>
-                        <p className="mt-2 max-w-md text-sm leading-relaxed text-white/75">
-                            Clear updates help your customers know what happens next.
-                        </p>
-                    </div>
-                    <img
-                        src={deliveryIllustration}
-                        alt=""
-                        className="pointer-events-none absolute -bottom-14 right-[-2rem] w-56 max-w-[52%] mix-blend-multiply sm:-bottom-20 sm:right-5 sm:w-80"
-                    />
-                </section>
+                
             </div>
 
             {selectedOrder && !pendingStatusChange && (

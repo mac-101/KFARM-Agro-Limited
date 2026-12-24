@@ -13,7 +13,16 @@ import {
     getNeonSessionToken,
     verifyAdminSession,
 } from "../auth/neonAuth";
+import { buildAdminSupportUrl } from "../components/admin/adminSupport";
 import AdminOrdersPage from "./admin/AdminOrdersPage";
+
+function getAdminSupportUrl(email) {
+    const emailContext = email.trim()
+        ? ` My email is ${email.trim()}.`
+        : "";
+    const message = `Hi, I need help getting access to the KFARM admin area.${emailContext}`;
+    return buildAdminSupportUrl(message);
+}
 
 function AdminPage() {
     const location = useLocation();
@@ -271,6 +280,19 @@ function AdminPage() {
                                         }`}
                                     >
                                         {pageState.error}
+                                        {isForbidden && (
+                                            <>
+                                                {" "}
+                                                <a
+                                                    href={getAdminSupportUrl(email)}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="ml-1 inline-flex items-center gap-1 font-semibold underline underline-offset-2"
+                                                >
+                                                    Contact developer
+                                                </a>
+                                            </>
+                                        )}
                                     </p>
                                 )}
 
@@ -412,6 +434,20 @@ function AdminPage() {
                                             }`}
                                         >
                                             {pageState.error}
+                                            {isForbidden && (
+                                                <>
+                                                    {" "}
+                                                    <a
+                                                        href={getAdminSupportUrl(email)}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="ml-1 inline-flex items-center gap-1 font-semibold underline underline-offset-2"
+                                                    >
+
+                                                        Contact developer
+                                                    </a>
+                                                </>
+                                            )}
                                         </p>
                                     )}
 
